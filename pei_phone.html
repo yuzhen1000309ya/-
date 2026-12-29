@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PEI PHONE 2.0</title>
+<style>
+:root{--bg:#10141c;--panel:#1d2530;--panel2:#27313e;--gold:#c6aa79;--muted:#929eac;--white:#f1f0eb;--line:#ffffff16}
+*{box-sizing:border-box}
+body{margin:0;background:#080b10;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+.phone{width:min(100%,430px);height:100dvh;min-height:620px;margin:auto;background:linear-gradient(150deg,#202b39,#10151e 65%,#25251f);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:36px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:11px;color:#d8dce1;flex-shrink:0}
+.screen{flex:1;overflow:auto;padding:17px 18px 88px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.bottom{height:66px;position:absolute;bottom:0;left:0;right:0;background:#111823ed;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;backdrop-filter:blur(18px);z-index:5}
+.nav{border:0;background:none;color:#8c96a4;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav b{font-size:20px;font-weight:400}.nav.active{color:var(--gold)}
+h1{font-size:25px;font-weight:500;letter-spacing:1px;margin:7px 0}
+h2{font-size:16px;font-weight:500;margin:17px 0 10px}
+p{font-size:12px;line-height:1.8;color:#b9c1ca}
+.eyebrow{font-size:9px;letter-spacing:2px;color:var(--gold)}
+.muted{font-size:11px;color:var(--muted)}
+.gold{color:var(--gold)}
+.card{background:linear-gradient(145deg,#27313e,#1a202a);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0}
+.row{display:flex;align-items:center;gap:11px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.avatar{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(145deg,#726b60,#303744);font-size:17px}
+.pei{background:linear-gradient(145deg,#9a876a,#3d4652)}
+.jiang{background:linear-gradient(145deg,#74858b,#303b43)}
+.guni{background:linear-gradient(145deg,#a77783,#49333d)}
+.zhou{background:linear-gradient(145deg,#77818c,#37404b)}
+.btn{border:1px solid #c6aa7966;background:#c6aa7918;color:#e4d1ad;border-radius:10px;padding:9px 12px;font-size:11px}
+.btn.primary{background:var(--gold);color:#15181d;border:0}
+.btn.full{width:100%;margin-top:9px}
+.back{border:0;background:none;color:var(--gold);padding:8px 0;font-size:12px}
+.tag{font-size:9px;color:var(--gold);border:1px solid #c6aa7944;padding:4px 7px;border-radius:20px}
+.hero{border-radius:21px;padding:19px;background:linear-gradient(130deg,#394452,#1c2633 65%,#6c5941);min-height:165px;display:flex;flex-direction:column;justify-content:space-between;margin:13px 0}
+.hero .time{font-size:43px;font-weight:200;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;margin:16px 0}
+.app{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;color:#d9dce0}
+.ico{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#465361,#242c38);display:grid;place-items:center;font-size:22px;border:1px solid #ffffff17;box-shadow:0 5px 14px #0004}
+.list{padding:13px 1px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.list:last-child{border:0}
+.list .info{flex:1;min-width:0}
+.list .info div:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input,textarea{width:100%;background:#111923;color:white;border:1px solid var(--line);border-radius:11px;padding:11px;outline:none}
+textarea{min-height:100px;resize:vertical}
+.bubble{max-width:84%;padding:11px 13px;border-radius:14px;font-size:12px;line-height:1.7;margin:8px 0;white-space:pre-wrap}
+.bubble.in{background:#293441;border-bottom-left-radius:4px}
+.bubble.out{background:#8c795b;color:#15191e;margin-left:auto;border-bottom-right-radius:4px}
+.bubble .who{font-size:9px;opacity:.65;margin-bottom:4px}
+.bubble .tm{font-size:9px;opacity:.5;text-align:right;margin-top:4px}
+.lock{position:absolute;inset:0;background:linear-gradient(155deg,#303a48,#111722 65%,#65533d);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center}
+.locktime{font-size:66px;font-weight:200;letter-spacing:3px;margin:22px 0 4px}
+.keypad{display:grid;grid-template-columns:repeat(3,62px);gap:11px;margin:22px auto}
+.key{width:62px;height:53px;border:1px solid #ffffff22;background:#ffffff0b;border-radius:15px;font-size:18px}
+.dots{display:flex;gap:12px;margin:19px}.dot{width:9px;height:9px;border:1px solid var(--gold);border-radius:50%}.dot.on{background:var(--gold)}
+.toast{position:absolute;top:43px;left:14px;right:14px;background:#303b49;border:1px solid var(--line);border-radius:13px;padding:13px;z-index:30;box-shadow:0 8px 25px #0008;font-size:12px}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.photo{min-height:115px;border-radius:13px;background:linear-gradient(145deg,#59616b,#252d38);display:flex;align-items:end;padding:10px;font-size:11px;color:white}
+</style>
+</head>
+<body>
+<div class="phone">
+ <div class="status"><span id="statusTime">21:19</span><span>◈ PRIVATE DEVICE　▰</span></div>
+ <main class="screen" id="screen"></main>
+ <div class="bottom">
+  <button class="nav active" onclick="home()"><b>⌂</b>桌面</button>
+  <button class="nav" onclick="openApp('messages')"><b>✉</b>訊息</button>
+  <button class="nav" onclick="openApp('notifications')"><b>◉</b>通知</button>
+  <button class="nav" onclick="openApp('search')"><b>⌕</b>搜尋</button>
+ </div>
+ <div class="lock" id="lock">
+  <div class="eyebrow">PEI YANHENG · PERSONAL DEVICE</div>
+  <div class="locktime" id="lockTime">21:19</div>
+  <div class="muted">臨港市　／　私人裝置</div>
+  <div style="margin-top:32px;font-size:12px">輸入裝置密碼</div>
+  <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+  <div class="keypad" id="keypad"></div>
+  <div class="muted" id="lockMsg">PRIVATE ACCESS ONLY</div>
+ </div>
+ <div id="toast" class="toast hidden"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const people={
+ pei:{name:'裴硯珩',icon:'裴',cls:'pei'},
+ shen:{name:'沈霽微',icon:'沈',cls:'guni'},
+ jiang:{name:'江敘白',icon:'江',cls:'jiang'},
+ gu:{name:'顧念',icon:'顧',cls:'guni'},
+ zhou:{name:'周秘書',icon:'周',cls:'zhou'},
+ mother:{name:'裴夫人',icon:'裴',cls:'pei'}
+};
+const apps=[
+['messages','訊息','✉'],['phone','電話','☎'],['contacts','聯絡人','♙'],['mail','郵件','＠'],
+['gallery','相簿','▧'],['calendar','行事曆','▦'],['clock','時鐘','◷'],['weather','天氣','☁'],
+['music','音樂','♫'],['notes','備忘錄','▤'],['maps','地圖','⌖'],['search','搜尋','⌕'],
+['work','工作台','▣'],['files','檔案','▱'],['assets','私人資產','◇'],['flights','私人飛行','✈'],
+['garage','車庫','▰'],['residence','宅邸','⌂'],['vault','保險庫','▣'],['private','私人空間','♧'],
+['favorites','收藏','♡'],['notifications','通知中心','◉'],['browser','瀏覽紀錄','◎'],['settings','設定','⚙'],
+['voice','語音備忘','◖'],['shopping','採購清單','◇'],['journal','私人日誌','✎'],['data','系統資訊','⌘']
+];
+const initial={
+ shen:[
+ {from:'in',text:'你今天會很晚嗎？',time:'18:42'},
+ {from:'out',text:'會議剛結束。還有一份文件需要處理。',time:'18:45'},
+ {from:'in',text:'那你先忙，不用急著回我。',time:'18:47'},
+ {from:'out',text:'我知道。晚一點打給妳。',time:'18:49'},
+ {from:'out',text:'另外，明天下午的時間我留好了。',time:'20:16'},
+ {from:'in',text:'好呀，那我等你。',time:'20:19'}
+ ],
+ jiang:[
+ {from:'in',text:'明天上午十點，法律文件確認。別遲到。',time:'16:08'},
+ {from:'out',text:'你可以把這句話留給自己。',time:'16:11'},
+ {from:'in',text:'我已經替你留了二十分鐘緩衝。',time:'16:12'},
+ {from:'out',text:'謝了。',time:'16:13'}
+ ],
+ gu:[
+ {from:'in',text:'霽微說你最近忙得很。',time:'15:26'},
+ {from:'out',text:'工作安排比較密集。',time:'15:31'},
+ {from:'in',text:'記得留時間給她。她嘴上不說，不代表不在意。',time:'15:32'},
+ {from:'out',text:'我明白。',time:'15:35'}
+ ],
+ zhou:[
+ {from:'in',text:'裴先生，明日會議資料已放入加密資料夾。',time:'17:02'},
+ {from:'out',text:'收到。明早九點前送到辦公室。',time:'17:05'}
+ ],
+ mother:[
+ {from:'in',text:'這週末回家吃飯嗎？',time:'11:20'},
+ {from:'out',text:'週六晚上可以。',time:'11:34'}
+ ]
+};
+let chats=JSON.parse(localStorage.getItem('pei2_chats')||'null')||initial;
+let notes=localStorage.getItem('pei2_notes')||'週五｜確認私人收藏展借展清單。\\n\\n明天下午留出時間。\\n\\n雲麓公館的書房燈具需要更換。';
+let active='home',history=[],pin='',unlocked=false;
+let notif=[
+['沈霽微','好呀，那我等你。','20:19'],
+['周秘書','明日會議資料已更新。','17:02'],
+['江敘白','明天上午十點，法律文件確認。','16:08'],
+['行事曆','明日下午：私人收藏展預展。','昨天']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem('pei2_chats',JSON.stringify(chats));localStorage.setItem('pei2_notes',notes);localStorage.setItem('pei2_notif',JSON.stringify(notif))}
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
+function now(){return '21:'+String((19+history.length)%60).padStart(2,'0')}
+function tick(){$('statusTime').textContent=now();$('lockTime').textContent=now()}
+for(let i=1;i<=9;i++)$('keypad').innerHTML+=`<button class="key" onclick="key('${i}')">${i}</button>`;
+$('keypad').innerHTML+=`<button class="key" onclick="key('del')">⌫</button><button class="key" onclick="key('0')">0</button><button class="key" onclick="key('ok')">↵</button>`;
+function key(n){if(n==='del')pin=pin.slice(0,-1);else if(n==='ok'){if(pin==='1119'){unlocked=true;$('lock').classList.add('hidden');home()}else{$('lockMsg').textContent='密碼錯誤';pin=''}}else if(pin.length<4)pin+=n;document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i<pin.length))}
+function shell(t,sub='PEI PHONE · PRIVATE'){return `<div class="between"><div><div class="eyebrow">${sub}</div><h1>${t}</h1></div><button class="back" onclick="home()">⌂ 桌面</button></div>`}
+function appIcon(a){return `<button class="app" onclick="openApp('${a[0]}')"><span class="ico">${a[2]}</span>${a[1]}</button>`}
+function home(){
+ active='home';
+ $('screen').innerHTML=`
+ <div class="between"><div><div class="eyebrow">TUESDAY · PERSONAL DEVICE</div><h1>裴硯珩</h1><div class="muted">私人手機　／　臨港市</div></div><span class="tag">已解鎖</span></div>
+ <div class="hero"><div class="between"><span class="eyebrow">PRIVATE LIFE</span><span class="tag">OFFLINE</span></div><div><div class="time">${now()}</div><div class="muted">12 月 29 日　星期二</div></div></div>
+ <div class="card"><div class="between"><b>最近訊息</b><button class="back" onclick="openApp('messages')">全部 →</button></div>
+ ${row('shen','沈霽微','好呀，那我等你。','20:19')}
+ ${row('jiang','江敘白','明天上午十點，法律文件確認。','16:08')}
+ ${row('gu','顧念','記得留時間給她。','15:32')}
+ </div>
+ <div class="between"><h2>常用 App</h2><span class="muted">28 APPS</span></div>
+ <div class="grid">${apps.slice(0,8).map(appIcon).join('')}</div>
+ <h2>全部應用程式</h2><div class="grid">${apps.map(appIcon).join('')}</div>
+ <div class="card"><div class="eyebrow">DEVICE OWNER</div><b>裴硯珩</b><p>執行副董事長｜裴氏集團<br>本機資料模式｜所有內容為故事設定</p></div>`;
+}
+function row(k,preview,time){let p=people[k];return `<div class="list" onclick="openChat('${k}')"><div class="avatar ${p.cls}">${p.icon}</div><div class="info"><b>${p.name}</b><div class="muted">${preview}</div></div><span class="muted">${time}</span></div>`}
+function openApp(id){active=id;history.push(id);render(id)}
+function render(id){
+ const a=apps.find(x=>x[0]===id);
+ if(id==='messages'){$('screen').innerHTML=shell('訊息','MESSAGES · INBOX')+Object.keys(people).filter(k=>chats[k]).map(k=>row(k,chats[k].slice(-1)[0].text,chats[k].slice(-1)[0].time)).join('')+`<div class="card"><div class="eyebrow">MESSAGE ARCHIVE</div><p>這裡顯示裴硯珩手機中的收件與發件紀錄。右側金色訊息代表由裴硯珩發出。</p></div>`}
+ else if(id==='contacts'){$('screen').innerHTML=shell('聯絡人','CONTACTS')+Object.keys(people).map(k=>`<div class="list"><div class="avatar ${people[k].cls}">${people[k].icon}</div><div class="info"><b>${people[k].name}</b><div class="muted">${({shen:'私人聯絡人',jiang:'長期好友／法律顧問',gu:'沈霽微的好友',zhou:'裴氏集團總裁辦',mother:'家庭聯絡人',pei:'裝置持有人'})[k]}</div></div></div>`).join('')}
+ else if(id==='phone'){$('screen').innerHTML=shell('電話','CALL HISTORY')+`<div class="card"><div class="eyebrow">RECENT CALLS</div>${[['沈霽微','20:12','通話 08:32'],['江敘白','16:40','通話 03:18'],['周秘書','09:16','通話 02:06'],['裴夫人','昨天 19:25','未接來電']].map(x=>`<div class="list"><div class="avatar">☎</div><div class="info"><b>${x[0]}</b><div class="muted">${x[2]}</div></div><span class="muted">${x[1]}</span></div>`).join('')}</div><p>僅為故事內的虛構通話紀錄，不會撥打真實電話。</p>`}
+ else if(id==='mail'){$('screen').innerHTML=shell('郵件','MAILBOX')+['董事會會議資料更新｜周秘書','私人收藏展邀請函｜臨港藝術中心','法律文件確認｜江敘白','雲麓公館設備維護報告','家族基金會年度簡報'].map((x,i)=>`<div class="list" onclick="detail('${x}','mailDetail')"><span class="gold">＠</span><div class="info"><b>${x}</b><div class="muted">${['今天 17:02','今天 14:30','昨天 16:10','昨天 10:20','週一 09:15'][i]}</div></div><span class="muted">›</span></div>`).join('')+`<div id="mailDetail"></div>`}
+ else if(id==='gallery'){$('screen').innerHTML=shell('相簿','PHOTO LIBRARY')+`<div class="card"><div class="eyebrow">RECENTLY SAVED</div><p>裴硯珩拍攝與保存的私人影像。點選相簿查看內容。</p></div><div class="grid">${[['沈霽微','▧'],['城市與旅行','🌃'],['私人收藏','◇'],['雲麓公館','⌂'],['工作紀錄','▤'],['未分類','▧']].map((x,i)=>`<button class="app" onclick="album('${x[0]}')"><span class="ico" style="width:76px;height:76px;font-size:30px">${x[1]}</span>${x[0]}</button>`).join('')}</div><div id="albumDetail"></div>`}
+ else if(id==='calendar'){$('screen').innerHTML=shell('行事曆','PERSONAL CALENDAR')+`<div class="card"><div class="eyebrow">DECEMBER · 2026</div><h1>29　星期二</h1><hr>${[['09:30','裴氏集團董事會'],['11:30','與財務部門確認季度報告'],['14:00','私人收藏展文件審閱'],['16:30','與江敘白會面'],['20:00','私人時間']].map(x=>`<div class="list"><span class="tag">${x[0]}</span><div>${x[1]}</div></div>`).join('')}</div><div class="card"><b>明日行程</b><p>09:00　文件簽核<br>13:30　基金會合作會議<br>16:00　保留時間<br>晚上　私人安排</p></div>`}
+ else if(id==='clock'){$('screen').innerHTML=shell('時鐘','CLOCK')+`<div class="card" style="text-align:center;padding:35px"><div class="eyebrow">LOCAL DEVICE TIME</div><div class="time" style="font-size:54px;margin:20px">${now()}</div><p>臨港市｜裝置模擬時間</p></div><div class="card"><b>鬧鐘</b><p>07:00　起床<br>08:15　出門<br>23:30　休息提醒</p></div>`}
+ else if(id==='weather'){$('screen').innerHTML=shell('天氣','LOCAL SIMULATION')+`<div class="hero"><div class="eyebrow">臨港市 · 虛構資料</div><div class="time">☁ 18°</div><div class="muted">多雲　微風　夜間舒適</div></div><div class="card"><b>未來三日</b><p>週三　☀　20°<br>週四　☁　17°<br>週五　🌧　16°</p></div>`}
+ else if(id==='music'){$('screen').innerHTML=shell('音樂','PRIVATE PLAYLIST')+`<div class="card"><div class="eyebrow">RECENTLY PLAYED</div><h2>深夜私人播放清單</h2><p>裴硯珩最近播放的純音樂收藏。</p><button class="btn primary" onclick="toast('播放介面已開啟（虛構曲目）')">▶ 開啟播放介面</button></div>${['鋼琴與雨聲','深夜弦樂','城市微光','無人打擾的午後','返程途中'].map((x,i)=>`<div class="list"><span class="gold">0${i+1}</span><div class="info">${x}<div class="muted">私人收藏曲目</div></div><span class="muted">▶</span></div>`).join('')}`}
+ else if(id==='notes'){$('screen').innerHTML=shell('備忘錄','PRIVATE NOTES')+`<div class="card"><div class="between"><b>未分類筆記</b><span class="tag">本機保存</span></div><textarea id="notes" oninput="notes=this.value;persist()">${esc(notes)}</textarea><button class="btn full" onclick="persist();toast('筆記已保存')">保存</button></div><div class="card"><b>其他筆記</b><p>書房燈具更換<br>私人收藏展借展清單<br>週末行程安排</p></div>`}
+ else if(id==='maps'){$('screen').innerHTML=shell('地圖','SAVED PLACES')+`<div class="card" style="text-align:center;padding:25px"><div style="font-size:52px">⌖</div><h2>臨港市私人地圖</h2><p>裴硯珩已收藏的位置</p></div>${['裴氏集團總部','雲麓公館','臨港藝術中心','私人停機坪','私人收藏館'].map((x,i)=>`<div class="list"><span class="gold">0${i+1}</span><div class="info">${x}<div class="muted">臨港市｜已收藏</div></div><span class="muted">›</span></div>`).join('')}`}
+ else if(id==='search'){$('screen').innerHTML=shell('搜尋','DEVICE SEARCH')+`<input id="q" placeholder="搜尋手機中的內容…" oninput="search(this.value)"><div id="results"></div><div class="card"><div class="eyebrow">RECENT SEARCHES</div><p>私人收藏展場地<br>臨港市天氣<br>雲麓公館書房燈具<br>沈霽微 展覽資料</p></div>`}
+ else if(id==='browser'){$('screen').innerHTML=shell('瀏覽紀錄','BROWSER HISTORY')+`<div class="card"><div class="eyebrow">RECENT HISTORY</div>${['私人藝術收藏管理方案','臨港藝術中心展覽資訊','高級腕錶保養紀錄','雲麓公館室內設計參考','私人飛行行程確認'].map((x,i)=>`<div class="list"><span class="gold">◎</span><div class="info">${x}<div class="muted">${['今天 14:12','今天 11:30','昨天 22:05','昨天 20:14','週一 09:20'][i]}</div></div></div>`).join('')}</div><p>這是虛構的本機瀏覽紀錄，不會連接網際網路。</p>`}
+ else if(id==='work'){$('screen').innerHTML=shell('工作台','PEI GROUP · EXECUTIVE')+`<div class="card"><div class="eyebrow">TODAY OVERVIEW</div><h2>工作概況</h2><div class="between"><span>待簽核文件</span><b class="gold">06</b></div><hr><div class="between"><span>待回覆郵件</span><b>12</b></div><hr><div class="between"><span>今日會議</span><b>04</b></div></div>${['董事會議程','季度營運報告','基金會合作案','私人收藏管理'].map(x=>`<div class="list"><span class="gold">▤</span><div class="info">${x}<div class="muted">內部文件｜待處理</div></div><span class="muted">›</span></div>`).join('')}`}
+ else if(id==='files'){$('screen').innerHTML=shell('檔案','DOCUMENTS')+['董事會／會議資料','私人收藏／藝術品檔案','私人生活／行程資料','法律文件／保密協議','個人／重要文件','沈霽微／展覽資料'].map(x=>`<div class="list" onclick="detail('${x}','fileDetail')"><span class="gold">▱</span><div class="info">${x}<div class="muted">已加密｜本機檔案</div></div><span class="muted">›</span></div>`).join('')+`<div id="fileDetail"></div>`}
+ else if(id==='assets'){$('screen').innerHTML=shell('私人資產','CONFIDENTIAL')+`<div class="card"><div class="eyebrow">PRIVATE ASSET OVERVIEW</div><h2>資產管理摘要</h2><p>此為故事世界內的虛構資產資料。</p></div>${[['不動產','04 項'],['藝術收藏','27 件'],['投資組合','08 項'],['私人帳戶','已加密'],['收藏品','12 項']].map(x=>`<div class="list"><div class="info">${x[0]}</div><span class="gold">${x[1]}</span></div>`).join('')}`}
+ else if(id==='flights'){$('screen').innerHTML=shell('私人飛行','AVIATION')+`<div class="card"><div class="eyebrow">PRIVATE FLIGHT MANAGEMENT</div><h2>機隊管理</h2><p>機隊狀態：正常<br>本月行程：03 筆<br>機組安排：已確認</p></div>${['臨港 → 北境｜私人行程','臨港 → 海岸城｜商務行程','臨港 → 雲島｜休假行程'].map(x=>`<div class="list">✈　${x}</div>`).join('')}`}
+ else if(id==='garage'){$('screen').innerHTML=shell('私人車庫','GARAGE')+['黑色行政轎車','深灰色豪華休旅','銀色雙門跑車','私人收藏車款'].map((x,i)=>`<div class="card"><div class="between"><b>${x}</b><span class="tag">可調度</span></div><p>車輛編號 PY-${240+i}<br>狀態：${i===0?'日常使用':'車庫停放'}</p><button class="btn" onclick="toast('已提交調度需求')">查看調度</button></div>`).join('')}
+ else if(id==='residence'){$('screen').innerHTML=shell('宅邸管理','RESIDENCE')+`<div class="card"><div class="eyebrow">MAIN RESIDENCE</div><h2>雲麓公館</h2><p>私人住宅｜臨港市<br>安防狀態：啟用<br>室內環境：舒適模式</p></div>${['照明系統','空調系統','窗簾控制','門禁管理','影音設備'].map(x=>`<div class="list"><div class="info">${x}</div><button class="btn" onclick="toast('${x}設定已開啟')">管理</button></div>`).join('')}<p>沈霽微居住於雲棲公寓，兩人各自居住。</p>`}
+ else if(id==='vault'){$('screen').innerHTML=shell('私人保險庫','SECURE VAULT')+`<div class="card"><div class="eyebrow">LEVEL 03 · ENCRYPTED</div><h2>保險庫存取</h2><p>存取紀錄：正常<br>雙重驗證：啟用</p><button class="btn primary full" onclick="vault()">進行二次驗證</button><div id="vaultResult"></div></div>`}
+ else if(id==='private'){$('screen').innerHTML=shell('私人空間','PERSONAL ARCHIVE')+`<div class="card"><div class="eyebrow">PRIVATE ACCESS</div><h2>私人檔案</h2><p>部分未放入公開行程的私人紀錄。</p><button class="btn full" onclick="privateOpen()">驗證並查看</button><div id="privateResult"></div></div>`}
+ else if(id==='favorites'){$('screen').innerHTML=shell('收藏','FAVORITES')+['一張未公開的合照','私人展覽邀請函','手寫便條','一份尚未送出的禮物紀錄','一段語音備忘'].map((x,i)=>`<div class="list"><span class="gold">♡</span><div class="info">${x}<div class="muted">收藏項目 ${i+1}</div></div></div>`).join('')}
+ else if(id==='notifications'){$('screen').innerHTML=shell('通知中心','NOTIFICATIONS')+notif.map(n=>`<div class="card"><div class="between"><b>${n[0]}</b><span class="muted">${n[2]}</span></div><p>${n[1]}</p></div>`).join('')+`<button class="btn full" onclick="notif=[];persist();render('notifications')">清除通知</button>`}
+ else if(id==='settings'){$('screen').innerHTML=shell('設定','DEVICE SETTINGS')+`<div class="card"><b>裝置資訊</b><p>PEI PHONE 2.0<br>裝置持有人：裴硯珩<br>離線模式：啟用<br>本機保存：啟用</p></div>${['通知設定','隱私權與安全性','顯示與亮度','儲存空間','關於本機'].map(x=>`<div class="list" onclick="toast('${x}已開啟')">${x}<span class="muted" style="margin-left:auto">›</span></div>`).join('')}<button class="btn full" onclick="save()">手動保存資料</button><button class="btn full" onclick="load()">讀取保存資料</button><button class="btn full" onclick="restart()">重新開始</button>`}
+ else if(id==='voice'){$('screen').innerHTML=shell('語音備忘','VOICE MEMOS')+['會議後備忘｜週二 17:40','展覽文件提醒｜週一 21:12','私人提醒｜上週五 23:06'].map((x,i)=>`<div class="card"><b>${x}</b><p>${['確認董事會資料，提醒周秘書補上附件。','確認展覽作品清單與借展日期。','週末時間留出來。'][i]}</p><button class="btn" onclick="toast('模擬語音播放')">▶ 播放</button></div>`).join('')}
+ else if(id==='shopping'){$('screen').innerHTML=shell('採購清單','SHOPPING LIST')+`<div class="card"><input id="shopInput" placeholder="新增採購項目"><button class="btn full" onclick="addShop()">新增</button></div><div id="shopList">${getShop().map(shopItem).join('')}</div>`}
+ else if(id==='journal'){$('screen').innerHTML=shell('私人日誌','PERSONAL JOURNAL')+`<div class="card"><div class="eyebrow">DECEMBER 29 · PRIVATE ENTRY</div><h2>關於最近</h2><p>最近的行程很滿。好在有些事情，即使不在行程表上，也值得特意留下時間。</p><p>—— 裴硯珩</p></div><div class="card"><b>未完成草稿</b><p>有一件事，想親自告訴她。</p></div>`}
+ else if(id==='data'){$('screen').innerHTML=shell('系統資訊','SYSTEM')+`<div class="card"><div class="eyebrow">DEVICE STATUS</div><h2>系統運作正常</h2><p>本機儲存：可用<br>安全加密：已啟用<br>外部連線：停用<br>資料保存：${localStorage.getItem('pei2_saved')||'尚未記錄'}</p><button class="btn" onclick="save()">立即保存</button></div>`}
+ else $('screen').innerHTML=shell(a?.[1]||'應用程式');
+}
+function openChat(k){
+ active='chat';let arr=chats[k]||[];let p=people[k];
+ $('screen').innerHTML=`<div class="between"><button class="back" onclick="openApp('messages')">‹ 返回訊息</button><span class="tag">READ ONLY VIEW</span></div><div class="row"><div class="avatar ${p.cls}">${p.icon}</div><div><b>${p.name}</b><div class="muted">裴硯珩的私人對話紀錄</div></div></div><hr><div class="card"><div class="eyebrow">CONVERSATION ARCHIVE</div><p>金色訊息：裴硯珩發出<br>灰色訊息：對方傳入</p></div>${arr.map(m=>`<div class="bubble ${m.from==='out'?'out':'in'}"><div class="who">${m.from==='out'?'裴硯珩':'對方'}</div>${esc(m.text)}<div class="tm">${m.time}</div></div>`).join('')}<div class="card"><div class="muted">此頁為手機訊息紀錄檢視模式。妳正在查看裴硯珩的對話，不會以他的帳號傳送訊息。</div></div>`;
+}
+function album(name){
+ let contents={
+ '沈霽微':['藝術展預展時的側拍','一張沒有公開的合照','臨港夜景中的背影','展覽開幕前的花束','某次旅行的窗邊照片'],
+ '城市與旅行':['臨港港口夜景','北境雪景','飯店窗外的晨光','機場候機區'],
+ '私人收藏':['古典雕塑細節','私人畫廊收藏','拍賣會展品紀錄'],
+ '雲麓公館':['書房一角','客廳夜間燈光','露台與庭院'],
+ '工作紀錄':['董事會簡報','展覽現場','私人收藏清單'],
+ '未分類':['未命名照片 01','未命名照片 02']
+ };
+ $('albumDetail').innerHTML=`<div class="card"><div class="eyebrow">ALBUM · ${name}</div><h2>${name}</h2>${contents[name].map((x,i)=>`<div class="list"><div class="photo" style="width:65px;min-height:55px">${['▧','◇','⌂','✦'][i%4]}</div><div class="info">${x}<div class="muted">私人相簿 · ${i+1}</div></div><span class="muted">›</span></div>`).join('')}</div>`;
+}
+function detail(x,target){$(target).innerHTML=`<div class="card"><div class="eyebrow">FILE PREVIEW</div><h2>${x}</h2><p>此為裴硯珩裝置內的虛構資料摘要。完整檔案已收錄於私人資料庫。</p><button class="btn" onclick="toast('已加入最近檢視')">加入最近檢視</button></div>`}
+function search(q){let matches=apps.filter(a=>a[1].includes(q));let extras=['沈霽微','江敘白','顧念','周秘書','私人收藏展','雲麓公館','董事會資料'].filter(x=>x.includes(q));$('results').innerHTML=matches.map(appIcon).join('')+extras.map(x=>`<div class="list" onclick="toast('已找到：${x}')">${x}<span class="muted" style="margin-left:auto">›</span></div>`).join('')+(matches.length+extras.length?'':'<p>沒有找到相關內容。</p>')}
+function vault(){$('vaultResult').innerHTML=`<hr><p>請輸入二次驗證碼</p><input id="vp" maxlength="4" placeholder="四位數密碼"><button class="btn full" onclick="if($('vp').value==='0612'){$('vaultResult').innerHTML='<p class=gold>驗證成功。</p><p>私人契約：05 份<br>收藏文件：12 項<br>重要紀錄：已加密</p>'}else toast('驗證碼錯誤')">確認</button>`}
+function privateOpen(){$('privateResult').innerHTML=`<hr><p>請輸入私人檔案密碼</p><input id="pp" maxlength="4" placeholder="四位數密碼"><button class="btn full" onclick="if($('pp').value==='0927'){$('privateResult').innerHTML='<div class=card><div class=eyebrow>PERSONAL NOTE</div><p>「有些話當面說，似乎比寫在訊息裡更合適。」</p><p class=muted>建立者：裴硯珩</p></div>'}else toast('密碼錯誤')">開啟</button>`}
+function getShop(){return JSON.parse(localStorage.getItem('pei2_shop')||'["書房用紙","咖啡豆","展覽畫冊","花藝用品"]')}
+function shopItem(x){return `<div class="list"><div class="info">${esc(x)}</div><button class="back" onclick="removeShop('${esc(x)}')">移除</button></div>`}
+function addShop(){let x=$('shopInput').value.trim();if(!x)return;let a=getShop();a.push(x);localStorage.setItem('pei2_shop',JSON.stringify(a));render('shopping')}
+function removeShop(x){localStorage.setItem('pei2_shop',JSON.stringify(getShop().filter(y=>y!==x)));render('shopping')}
+function save(){persist();localStorage.setItem('pei2_saved',now());toast('資料已保存至本機')}
+function load(){chats=JSON.parse(localStorage.getItem('pei2_chats')||'null')||initial;notes=localStorage.getItem('pei2_notes')||notes;toast('已讀取保存資料')}
+function restart(){if(confirm('確定清除這支手機的本機資料並重新開始？')){['pei2_chats','pei2_notes','pei2_notif','pei2_shop','pei2_saved'].forEach(x=>localStorage.removeItem(x));location.reload()}}
+function init(){let n=localStorage.getItem('pei2_notif');if(n)notif=JSON.parse(n);tick();home()}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>裴氏集團｜高層機密檔案</title>
+<style>
+:root{--bg:#10110f;--panel:#191a17;--panel2:#20211d;--gold:#bba276;--gold2:#dfc99e;--text:#eee9df;--muted:#929087;--line:#39382f;--red:#a66b61}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Noto Serif TC",serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+.wrap{max-width:1100px;margin:auto;padding:28px 20px 60px}
+.eyebrow{font:10px Arial;letter-spacing:3px;color:var(--gold)}
+h1{font-size:clamp(30px,6vw,52px);font-weight:400;letter-spacing:4px;margin:15px 0}
+h2{font-size:22px;font-weight:400;letter-spacing:2px}
+h3{font-weight:400}
+p{line-height:1.85;color:#aaa79d}
+small,.muted{color:var(--muted)}
+.line{height:1px;background:var(--line);margin:22px 0}
+.gold{color:var(--gold2)}
+.btn{background:var(--gold);color:#171611;border:0;padding:13px 21px;letter-spacing:2px}
+.btn:hover{background:var(--gold2)}
+.ghost{background:transparent;border:1px solid #65583f;color:var(--gold2);padding:11px 16px}
+.danger{color:#d69c91;border-color:#80534d}
+input,select{background:#141511;border:1px solid #514a3a;color:var(--text);padding:13px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.cover-mark{font-size:85px;color:#39352b;line-height:1;margin:25px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);padding:19px;margin:12px 0}
+.card h3{margin:9px 0}
+.metric{font-size:29px;color:var(--gold2);margin:12px 0}
+.tag{font:10px Arial;letter-spacing:1px;color:var(--gold);border:1px solid #62563f;padding:5px 8px;display:inline-block}
+.tag.red{color:#d69c91;border-color:#80534d}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;margin-top:25px}
+.sidebar{border-right:1px solid var(--line);padding-right:15px}
+.nav{display:block;width:100%;text-align:left;background:transparent;border:0;color:#aaa79d;padding:13px 10px;margin:3px 0}
+.nav.active,.nav:hover{color:var(--gold2);background:#25251f;border-left:2px solid var(--gold)}
+.content{min-width:0}
+.section{display:none}
+.section.active{display:block}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table td,.table th{text-align:left;padding:13px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+.table th{color:var(--gold);font-weight:400}
+.person{display:flex;gap:15px;align-items:center}
+.avatar{width:53px;height:53px;background:#302d25;border:1px solid #65583f;display:grid;place-items:center;color:var(--gold2);font-size:20px;flex-shrink:0}
+.person button{margin-top:8px}
+.bar{height:5px;background:#39372e;margin-top:9px}
+.bar span{display:block;height:100%;background:var(--gold)}
+.profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.field{padding:12px;background:var(--panel2)}
+.field small{display:block;margin-bottom:7px}
+.field b{font-weight:400;color:var(--gold2)}
+.listitem{padding:16px 0;border-bottom:1px solid var(--line)}
+.listitem button{margin-top:8px}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;overflow:auto;padding:25px}
+.modalbox{max-width:650px;margin:7vh auto;background:#1b1c18;border:1px solid #756448;padding:25px}
+.close{float:right;background:none;border:0;color:var(--gold2);font-size:22px}
+.searchrow{display:grid;grid-template-columns:1fr 170px;gap:10px}
+.notice{font-size:12px;color:var(--gold);line-height:1.8}
+.footer{font:9px Arial;letter-spacing:2px;color:#68675f;margin-top:40px}
+@media(max-width:650px){
+.layout{grid-template-columns:1fr}
+.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px;display:grid;grid-template-columns:repeat(2,1fr)}
+.nav{font-size:12px}
+.table{font-size:11px}
+.table td,.table th{padding:10px 5px}
+.searchrow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<section id="cover" class="page active">
+<div class="wrap hero">
+<div class="eyebrow">PEI GROUP · CORPORATE HEADQUARTERS</div>
+<div class="cover-mark">裴</div>
+<h1>高層機密檔案</h1>
+<div class="eyebrow">EXECUTIVE INTELLIGENCE ARCHIVE</div>
+<div class="line"></div>
+<p>裴氏集團內部資料管理平台<br>董事會紀錄・高層人事・重大專案・機密備忘錄</p>
+<div class="grid" style="max-width:600px;margin:20px 0">
+<div><small>ARCHIVE LEVEL</small><h3 class="gold">LEVEL 04</h3></div>
+<div><small>SECURITY STATUS</small><h3 class="gold">RESTRICTED</h3></div>
+<div><small>FILE CATEGORY</small><h3 class="gold">EXECUTIVE</h3></div>
+</div>
+<button class="btn" onclick="show('login')">進入內部系統　↗</button>
+<p class="muted">僅供授權人員使用。本平台為《霧色心動》虛構設定。</p>
+</div>
+</section>
+
+<section id="login" class="page">
+<div class="wrap hero">
+<div class="eyebrow">SECURITY AUTHENTICATION</div>
+<h1>身分驗證</h1>
+<p>請輸入裴氏集團高層檔案庫通行碼。</p>
+<input id="pin" type="password" inputmode="numeric" placeholder="ENTER ACCESS CODE">
+<button class="btn" onclick="login()">VERIFY IDENTITY</button>
+<p id="error" class="notice"></p>
+</div>
+</section>
+
+<section id="dashboard" class="page">
+<div class="wrap">
+<div class="top">
+<div>
+<div class="eyebrow">PEI GROUP · INTERNAL ARCHIVE</div>
+<h1>集團檔案中心</h1>
+<p>EXECUTIVE CONTROL & INTELLIGENCE</p>
+</div>
+<div>
+<span class="tag">LEVEL 04 ACCESS</span>
+<p class="muted">登入者：沈霽微</p>
+</div>
+</div>
+<div class="line"></div>
+<div class="grid">
+<div class="card"><small>GROUP REVENUE INDEX</small><div class="metric">98.6</div><small>年度營運指數 / 模擬數據</small></div>
+<div class="card"><small>EXECUTIVE MEMBERS</small><div class="metric">08</div><small>核心管理層登錄人數</small></div>
+<div class="card"><small>ACTIVE PROJECTS</small><div class="metric">12</div><small>目前進行中的重大專案</small></div>
+<div class="card"><small>RESTRICTED FILES</small><div class="metric">06</div><small>待授權機密文件</small></div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+<button class="nav active" onclick="tab('overview',this)">01　總覽 Dashboard</button>
+<button class="nav" onclick="tab('people',this)">02　高層人事檔案</button>
+<button class="nav" onclick="tab('structure',this)">03　組織架構</button>
+<button class="nav" onclick="tab('board',this)">04　董事會紀錄</button>
+<button class="nav" onclick="tab('projects',this)">05　重大專案</button>
+<button class="nav" onclick="tab('documents',this)">06　機密文件庫</button>
+<button class="nav" onclick="tab('calendar',this)">07　重要時程</button>
+<button class="nav" onclick="tab('memo',this)">08　私人備忘錄</button>
+<button class="nav" onclick="tab('hidden',this)">09　特殊權限</button>
+<button class="nav" onclick="logout()">登出系統 ↗</button>
+</aside>
+
+<main class="content">
+
+<div id="overview" class="section active">
+<div class="eyebrow">01 / OVERVIEW</div>
+<h2>今日內部情報</h2>
+<p>集團運作摘要與近期重要事項。</p>
+<div class="card">
+<div class="top"><h3>今日重點</h3><span class="tag">PRIORITY</span></div>
+<div class="listitem"><small>09:30 / BOARD OFFICE</small><p>董事會文件已完成初步彙整，等待主席確認。</p></div>
+<div class="listitem"><small>14:00 / INTERNATIONAL DIVISION</small><p>海外投資專案進度報告已提交。</p></div>
+<div class="listitem"><small>18:30 / EXECUTIVE OFFICE</small><p>裴副董事長私人行程已完成更新。</p></div>
+</div>
+<div class="card">
+<h3>部門營運指標</h3>
+<p>財務管理部</p><div class="bar"><span style="width:91%"></span></div>
+<p>國際投資部</p><div class="bar"><span style="width:83%"></span></div>
+<p>法務與風險管理部</p><div class="bar"><span style="width:96%"></span></div>
+<p>品牌與資產管理部</p><div class="bar"><span style="width:76%"></span></div>
+</div>
+<div class="card">
+<h3>近期系統活動</h3>
+<table class="table">
+<tr><th>時間</th><th>紀錄</th><th>狀態</th></tr>
+<tr><td>08:42</td><td>高層人事檔案更新</td><td class="gold">完成</td></tr>
+<tr><td>10:15</td><td>董事會附件上傳</td><td class="gold">完成</td></tr>
+<tr><td>13:06</td><td>專案風險評估修訂</td><td class="gold">完成</td></tr>
+<tr><td>18:20</td><td>私人備忘錄更新</td><td class="gold">完成</td></tr>
+</table>
+</div>
+</div>
+
+<div id="people" class="section">
+<div class="eyebrow">02 / EXECUTIVE DIRECTORY</div>
+<h2>核心高層人事檔案</h2>
+<p>集團主要管理人員與職務資料。</p>
+<div id="peopleList"></div>
+</div>
+
+<div id="structure" class="section">
+<div class="eyebrow">03 / CORPORATE STRUCTURE</div>
+<h2>集團組織架構</h2>
+<p>核心決策層與各部門權責分工。</p>
+<div class="card" style="text-align:center">
+<div class="tag">BOARD OF DIRECTORS</div>
+<h3>董事會</h3>
+<p>集團最高決策機構</p>
+<div class="line"></div>
+<div class="tag">EXECUTIVE MANAGEMENT</div>
+<h3>裴硯珩｜執行副董事長</h3>
+<p>統籌集團營運與重大投資決策</p>
+</div>
+<div class="grid">
+<div class="card"><span class="tag">DIVISION 01</span><h3>財務管理部</h3><p>資本配置、財務審核、預算管理。</p><small>負責人：周明遠</small></div>
+<div class="card"><span class="tag">DIVISION 02</span><h3>國際投資部</h3><p>海外市場、策略投資、跨國合作。</p><small>負責人：許承安</small></div>
+<div class="card"><span class="tag">DIVISION 03</span><h3>法務與風險管理部</h3><p>合約審查、合規管理、法律風險。</p><small>負責人：江敘白</small></div>
+<div class="card"><span class="tag">DIVISION 04</span><h3>品牌與資產管理部</h3><p>品牌策略、文化資產、基金會合作。</p><small>負責人：林予珊</small></div>
+<div class="card"><span class="tag">DIVISION 05</span><h3>營運管理部</h3><p>企業營運、跨部門協調、行政管理。</p><small>負責人：沈立衡</small></div>
+<div class="card"><span class="tag">DIVISION 06</span><h3>董事會辦公室</h3><p>會議安排、決議追蹤、董事會文件。</p><small>負責人：秦若衡</small></div>
+</div>
+</div>
+
+<div id="board" class="section">
+<div class="eyebrow">04 / BOARD ARCHIVE</div>
+<h2>董事會議事紀錄</h2>
+<p>會議摘要、議案內容與決議追蹤。</p>
+<div id="boardList"></div>
+</div>
+
+<div id="projects" class="section">
+<div class="eyebrow">05 / STRATEGIC PROJECTS</div>
+<h2>重大專案管理</h2>
+<p>集團策略性計畫與執行進度。</p>
+<div id="projectList"></div>
+</div>
+
+<div id="documents" class="section">
+<div class="eyebrow">06 / DOCUMENT ARCHIVE</div>
+<h2>機密文件庫</h2>
+<p>可依文件名稱、編號或類別進行搜尋。</p>
+<div class="searchrow">
+<input id="docSearch" placeholder="搜尋文件名稱或編號..." oninput="renderDocs()">
+<select id="docFilter" onchange="renderDocs()">
+<option value="all">全部類別</option>
+<option value="董事會">董事會</option>
+<option value="財務">財務</option>
+<option value="投資">投資</option>
+<option value="人事">人事</option>
+<option value="私人">私人</option>
+</select>
+</div>
+<div id="docList"></div>
+</div>
+
+<div id="calendar" class="section">
+<div class="eyebrow">07 / EXECUTIVE SCHEDULE</div>
+<h2>重要時程</h2>
+<p>本月重要會議與工作安排。</p>
+<div id="scheduleList"></div>
+</div>
+
+<div id="memo" class="section">
+<div class="eyebrow">08 / PRIVATE MEMORANDUM</div>
+<h2>裴硯珩的私人備忘錄</h2>
+<p>僅供本人查閱的工作備註。</p>
+<div class="card">
+<span class="tag">PERSONAL / 22:16</span>
+<h3>關於近期安排</h3>
+<p>週三下午的行程保留彈性。若基金會有臨時安排，先確認沈小姐的時間。</p>
+<div class="line"></div>
+<span class="tag">PERSONAL / 23:08</span>
+<h3>關於董事會</h3>
+<p>下一次會議前，先與江敘白確認法務部提交的修訂版本。不要把尚未定案的內容提前公開。</p>
+<div class="line"></div>
+<span class="tag">PERSONAL / 00:31</span>
+<h3>未完成事項</h3>
+<p>雲棲公寓附近那間畫廊的展覽資料，已經請人整理。記得找時間看完。</p>
+</div>
+<div class="card">
+<div class="eyebrow">UNSENT NOTE</div>
+<h3>一則未寄出的訊息</h3>
+<p>「今天的會議很長。回去以後，我想聽妳說說今天看見的展覽。」</p>
+<small>— P.Y.H.</small>
+</div>
+</div>
+
+<div id="hidden" class="section">
+<div class="eyebrow">09 / SPECIAL AUTHORIZATION</div>
+<h2>特殊權限檔案</h2>
+<p>此區域不屬於一般高層工作資料。</p>
+<div class="card">
+<span class="tag red">RESTRICTED / PERSONAL</span>
+<h3>檔案代碼：PX-0001</h3>
+<p>此檔案由裴硯珩本人建立。</p>
+<button class="btn" onclick="unlockSecret()">開啟私人檔案</button>
+<div id="secretFile" style="display:none">
+<div class="line"></div>
+<h3 class="gold">沈霽微｜特別備註</h3>
+<div class="profile">
+<div class="field"><small>ACCESS LEVEL</small><b>PERSONAL PRIORITY</b></div>
+<div class="field"><small>FILE STATUS</small><b>PERMANENT</b></div>
+<div class="field"><small>CREATED BY</small><b>裴硯珩</b></div>
+<div class="field"><small>LAST UPDATE</small><b>星期五 23:47</b></div>
+</div>
+<p>她不需要知道這份檔案存在。</p>
+<p>她有自己的工作、自己的生活，也有想去看的展覽和想完成的事情。不要因為我的行程，讓她改變原本的安排。</p>
+<p>如果她來公司，讓她直接上樓。不必讓她在接待區等候。</p>
+<p>如果她只是想來找我，也一樣。</p>
+<p class="gold">— 裴硯珩</p>
+</div>
+</div>
+<div class="card">
+<span class="tag">ARCHIVE NOTE</span>
+<h3>系統管理者留言</h3>
+<p>本檔案庫所載企業、財務、人物與會議資料均為虛構故事設定，不代表真實企業資訊。</p>
+</div>
+</div>
+
+</main>
+</div>
+<div class="footer">PEI GROUP · EXECUTIVE ARCHIVE / CONFIDENTIAL</div>
+</div>
+</section>
+
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
+<div class="modalbox">
+<button class="close" onclick="closeModal()">×</button>
+<div id="modalContent"></div>
+</div>
+</div>
+<script>
+const people=[
+{name:"裴硯珩",en:"PEI YANHENG",role:"執行副董事長",dept:"董事會／集團營運",age:"32",status:"ACTIVE",initial:"裴",detail:"負責集團核心營運、重大投資決策與跨部門整合。決策風格審慎，重視長期風險與執行效率。對外形象克制嚴謹，極少在非必要場合公開私人生活。"},
+{name:"江敘白",en:"JIANG XUBAI",role:"首席法務顧問",dept:"法務與風險管理部",age:"33",status:"ACTIVE",initial:"江",detail:"裴硯珩長期合作的法律顧問。負責重大合約、公司治理與高風險決策審查。擅長從細節辨識問題，與執行層保持高度溝通。"},
+{name:"周明遠",en:"ZHOU MINGYUAN",role:"財務長 CFO",dept:"財務管理部",age:"48",status:"ACTIVE",initial:"周",detail:"負責集團資本配置、年度預算、財務監督與重大財務報告。重視數據一致性與內部審核流程。"},
+{name:"許承安",en:"XU CHENGAN",role:"國際投資總監",dept:"國際投資部",age:"41",status:"ACTIVE",initial:"許",detail:"管理海外投資與跨國合作專案，負責市場評估、投資策略及合作夥伴關係。"},
+{name:"林予珊",en:"LIN YUSHAN",role:"品牌與資產總監",dept:"品牌與資產管理部",age:"38",status:"ACTIVE",initial:"林",detail:"負責企業品牌策略、文化資產合作及基金會專案。擅長整合企業資源與文化機構。"},
+{name:"沈立衡",en:"SHEN LIHENG",role:"營運長 COO",dept:"營運管理部",age:"45",status:"ACTIVE",initial:"沈",detail:"負責集團日常營運、部門協調與制度執行，定期向執行副董事長提交營運報告。"},
+{name:"秦若衡",en:"QIN RUOHENG",role:"董事會秘書",dept:"董事會辦公室",age:"39",status:"ACTIVE",initial:"秦",detail:"負責董事會會議程序、決議追蹤、正式文件與董事溝通事務。"},
+{name:"顧承遠",en:"GU CHENGYUAN",role:"策略發展顧問",dept:"策略發展室",age:"43",status:"ACTIVE",initial:"顧",detail:"提供中長期策略研究、產業分析與企業發展建議，協助評估新事業方向。"}
+];
+const boards=[
+{date:"12 / 18",id:"BR-261218",title:"第四季度董事會例會",status:"決議完成",desc:"確認年度預算修訂、海外投資組合檢視與下一年度營運重點。決議由財務部於月底前提交更新版本。"},
+{date:"12 / 11",id:"BR-261211",title:"海外資產配置專案會議",status:"追蹤中",desc:"針對海外資產配置提出兩套方案，要求國際投資部補充市場風險評估。"},
+{date:"12 / 04",id:"BR-261204",title:"文化基金會合作案",status:"通過",desc:"原則同意與文化基金會進行年度合作，後續由品牌與資產管理部提出執行計畫。"},
+{date:"11 / 26",id:"BR-261126",title:"集團風險管理專案",status:"決議完成",desc:"更新跨部門風險通報流程，並建立重大合約審核清單。"}
+];
+const projects=[
+{name:"PROJECT AURELIA",title:"海外資產整合計畫",dept:"國際投資部",progress:78,level:"策略級",desc:"整合既有海外資產管理架構，提升跨區域營運效率。下一階段將進行合作方審查與風險評估。"},
+{name:"PROJECT ATELIER",title:"文化藝術基金會合作",dept:"品牌與資產管理部",progress:62,level:"重要",desc:"建立長期藝術支持計畫，包含展覽合作、藝術典藏與青年創作者扶植。"},
+{name:"PROJECT NORTH",title:"企業營運升級",dept:"營運管理部",progress:45,level:"重要",desc:"重新檢視內部流程與跨部門協作效率，分階段完成制度調整。"},
+{name:"PROJECT SILVER",title:"法務風險整合平台",dept:"法務與風險管理部",progress:89,level:"機密",desc:"統整重大合約、風險清單與內部法務追蹤紀錄。"}
+];
+const docs=[
+{id:"PG-001",name:"第四季度董事會正式紀錄",type:"董事會",date:"12/18",level:"高層"},
+{id:"PG-002",name:"海外資產配置評估報告",type:"投資",date:"12/16",level:"機密"},
+{id:"PG-003",name:"年度資本配置摘要",type:"財務",date:"12/12",level:"高層"},
+{id:"PG-004",name:"核心管理層人事異動紀錄",type:"人事",date:"12/10",level:"機密"},
+{id:"PG-005",name:"文化基金會年度合作提案",type:"投資",date:"12/08",level:"內部"},
+{id:"PG-006",name:"董事會特別議案附件",type:"董事會",date:"12/05",level:"限制"},
+{id:"PG-007",name:"執行副董事長私人備忘錄",type:"私人",date:"12/01",level:"個人"},
+{id:"PG-008",name:"集團年度財務風險摘要",type:"財務",date:"11/28",level:"機密"},
+{id:"PG-009",name:"高層職務權限清冊",type:"人事",date:"11/20",level:"限制"},
+{id:"PG-010",name:"PX-0001 特別備註檔案",type:"私人",date:"11/15",level:"最高限制"}
+];
+const schedules=[
+["12/29","09:30","董事會辦公室","年度營運檢討會議"],
+["12/29","14:00","國際投資部","海外專案進度簡報"],
+["12/30","11:00","法務部","重大合約審查"],
+["12/30","16:30","執行辦公室","季度工作總結"],
+["12/31","10:00","董事會","年度決議確認"]
+];
+function show(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function login(){
+if(document.getElementById('pin').value==='041288'){
+show('dashboard');renderAll();
+document.getElementById('error').textContent='';
+}else document.getElementById('error').textContent='授權失敗，請確認通行碼。';
+}
+function tab(id,btn){
+document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
+btn.classList.add('active');
+}
+function openModal(html){
+document.getElementById('modalContent').innerHTML=html;
+document.getElementById('modal').style.display='block';
+}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function renderPeople(){
+document.getElementById('peopleList').innerHTML=people.map((p,i)=>`
+<div class="card"><div class="person"><div class="avatar">${p.initial}</div>
+<div style="flex:1"><div class="eyebrow">${p.en}</div><h3>${p.name}</h3><small>${p.role}｜${p.dept}</small></div>
+<span class="tag">${p.status}</span></div>
+<button class="ghost" onclick="personDetail(${i})">查看完整人事檔案 ↗</button></div>`).join('');
+}
+function personDetail(i){
+let p=people[i];
+openModal(`<div class="eyebrow">EXECUTIVE PERSONNEL FILE</div><h2>${p.name}</h2><p>${p.en}</p><div class="profile"><div class="field"><small>職務</small><b>${p.role}</b></div><div class="field"><small>部門</small><b>${p.dept}</b></div><div class="field"><small>年齡</small><b>${p.age} 歲</b></div><div class="field"><small>任職狀態</small><b>${p.status}</b></div></div><div class="line"></div><h3>職務說明</h3><p>${p.detail}</p><span class="tag">INTERNAL PERSONNEL RECORD</span>`);
+}
+function renderBoards(){
+document.getElementById('boardList').innerHTML=boards.map((b,i)=>`
+<div class="card"><div class="top"><span class="tag">${b.id}</span><small>${b.date}</small></div><h3>${b.title}</h3><p>${b.desc}</p><div class="top"><small>會議狀態：${b.status}</small><button class="ghost" onclick="boardDetail(${i})">閱讀完整紀錄</button></div></div>`).join('');
+}
+function boardDetail(i){
+let b=boards[i];
+openModal(`<div class="eyebrow">BOARD MEETING MINUTES</div><h2>${b.title}</h2><p>${b.id}　/　${b.date}</p><div class="line"></div><h3>會議摘要</h3><p>${b.desc}</p><h3>決議事項</h3><p>一、由主責部門依照會議方向補充相關資料。<br>二、涉及跨部門之事項由董事會辦公室統一追蹤。<br>三、正式版本經核定後歸檔。</p><span class="tag">${b.status}</span>`);
+}
+function renderProjects(){
+document.getElementById('projectList').innerHTML=projects.map((p,i)=>`
+<div class="card"><div class="top"><span class="tag">${p.name}</span><span class="tag">${p.level}</span></div><h3>${p.title}</h3><small>${p.dept}</small><p>${p.desc}</p><div class="top"><small>執行進度</small><b class="gold">${p.progress}%</b></div><div class="bar"><span style="width:${p.progress}%"></span></div><button class="ghost" onclick="projectDetail(${i})" style="margin-top:15px">專案詳細資料 ↗</button></div>`).join('');
+}
+function projectDetail(i){
+let p=projects[i];
+openModal(`<div class="eyebrow">${p.name}</div><h2>${p.title}</h2><p>${p.dept}</p><div class="metric">${p.progress}%</div><p>${p.desc}</p><div class="line"></div><h3>執行階段</h3><p>第一階段｜資料蒐集與初步評估<br>第二階段｜跨部門審查與方案修訂<br>第三階段｜正式執行與成效追蹤</p><span class="tag">${p.level}</span>`);
+}
+function renderDocs(){
+let q=document.getElementById('docSearch').value.toLowerCase();
+let f=document.getElementById('docFilter').value;
+let arr=docs.filter(d=>(f==='all'||d.type===f)&&(d.name.toLowerCase().includes(q)||d.id.toLowerCase().includes(q)));
+document.getElementById('docList').innerHTML=arr.length?arr.map((d)=>{
+let i=docs.indexOf(d);
+return `<div class="listitem"><div class="top"><span class="tag">${d.id}</span><small>${d.date}</small></div><h3>${d.name}</h3><small>${d.type}　/　${d.level}</small><br><button class="ghost" onclick="docDetail(${i})">開啟文件</button></div>`;
+}).join(''):'<p>沒有符合條件的文件。</p>';
+}
+function docDetail(i){
+let d=docs[i];
+let content=[
+"本文件彙整本期董事會會議內容、議案討論與正式決議，供授權管理人員查閱。",
+"本報告整理海外資產配置方向、區域市場評估與策略性風險項目。",
+"本摘要整理年度預算、資本配置方向及主要財務管理指標。",
+"本紀錄包含管理職務調整、組織權責更新與人事程序資料。",
+"本提案說明年度藝術文化合作方向、展覽計畫與基金會資源配置。",
+"本附件包含尚待核定的特別議案摘要與補充說明。",
+"此文件由裴硯珩本人建立，內容僅供私人查閱。",
+"本報告彙整集團主要財務風險類別與內部監控方向。",
+"此清冊整理核心高層之職務權限與文件存取範圍。",
+"此文件受最高限制權限保護，需由本人另行授權。"
+][i];
+openModal(`<div class="eyebrow">DOCUMENT VIEWER / ${d.id}</div><span class="tag">${d.level}</span><h2>${d.name}</h2><p>${d.type}　/　建立日期 ${d.date}</p><div class="line"></div><h3>文件摘要</h3><p>${content}</p><div class="card"><small>ARCHIVE INFORMATION</small><p>文件編號：${d.id}<br>分類：${d.type}<br>保存狀態：已歸檔<br>閱覽權限：授權帳戶</p></div><p class="notice">此為故事設定中的模擬文件內容。</p>`);
+}
+function renderSchedule(){
+document.getElementById('scheduleList').innerHTML=schedules.map(s=>`
+<div class="listitem"><div class="top"><span class="gold">${s[0]}</span><span class="tag">${s[1]}</span></div><h3>${s[3]}</h3><small>${s[2]}</small></div>`).join('');
+}
+function unlockSecret(){
+document.getElementById('secretFile').style.display='block';
+}
+function renderAll(){
+renderPeople();renderBoards();renderProjects();renderDocs();renderSchedule();
+}
+function logout(){
+document.getElementById('pin').value='';
+show('cover');
+}
+</script>
+</body>
+</html>

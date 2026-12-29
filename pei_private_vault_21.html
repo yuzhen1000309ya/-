@@ -1,0 +1,755 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE PRIVATE VAULT 2.1</title>
+<style>
+:root{
+--bg:#0b1018;--panel:#131d2a;--panel2:#192839;
+--gold:#c6aa78;--gold2:#ead8b4;--text:#e8e6df;
+--muted:#8994a2;--line:#2a394a;--green:#8eae9a;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:radial-gradient(ellipse at top,#1c2a3b,#0b1018 65%);
+color:var(--text);font-family:"Noto Serif TC","PingFang TC",serif;
+min-height:100vh
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#login{
+min-height:100vh;display:flex;align-items:center;
+justify-content:center;padding:22px
+}
+.login-card{
+width:min(420px,100%);padding:38px 28px;
+background:#111b28;border:1px solid #536174;
+text-align:center;box-shadow:0 25px 90px #0009
+}
+.eyebrow{font:10px Arial;letter-spacing:4px;color:var(--gold)}
+h1{font-size:24px;letter-spacing:3px;font-weight:400;margin:18px 0 8px}
+.subtitle{font-size:12px;color:var(--muted);letter-spacing:2px}
+input,textarea,select{
+background:#0b121c;border:1px solid var(--line);
+color:var(--text);padding:12px;outline:none;border-radius:2px
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+.login-card input{width:100%;margin-top:24px}
+.gold-btn{
+border:1px solid var(--gold);background:var(--gold);
+color:#111923;padding:12px 20px;letter-spacing:2px;
+width:100%;margin-top:14px
+}
+.gold-btn:hover{background:var(--gold2)}
+.error{color:#d99a91;font-size:12px;min-height:20px;margin-top:10px}
+#app{max-width:1300px;margin:auto;padding:20px}
+header{
+display:flex;justify-content:space-between;align-items:center;
+border-bottom:1px solid var(--line);padding:12px 0 20px;gap:15px;
+flex-wrap:wrap
+}
+.brand{font-size:17px;letter-spacing:3px}
+.brand small{display:block;font:9px Arial;letter-spacing:3px;color:var(--gold);margin-top:7px}
+.header-actions{display:flex;gap:6px;flex-wrap:wrap}
+.status{font-size:10px;color:var(--muted);line-height:1.8}
+.layout{display:grid;grid-template-columns:210px 1fr;gap:20px;margin-top:22px}
+aside,.main-panel{
+background:#111b28e8;border:1px solid var(--line);border-radius:3px
+}
+aside{padding:16px;height:max-content}
+.side-title{font-size:10px;color:var(--gold);letter-spacing:3px;margin:5px 0 15px}
+.nav{
+width:100%;text-align:left;background:transparent;color:#bdc5ce;
+border:0;border-bottom:1px solid #253343;padding:13px 8px;font-size:13px
+}
+.nav:hover,.nav.active{color:var(--gold2);background:#ffffff08}
+.nav span{float:right;color:var(--gold);font-size:10px}
+.progress-wrap{margin-top:24px;font-size:11px;color:var(--muted)}
+.progress{height:4px;background:#263445;margin-top:9px}
+.progress div{height:100%;background:var(--gold);width:0%;transition:.3s}
+.main-panel{padding:24px;min-height:650px}
+.page{display:none}.page.active{display:block}
+.page-head{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+.page-head h2{font-size:20px;font-weight:400;letter-spacing:2px;margin:0 0 7px}
+.page-head p{font-size:12px;color:var(--muted);margin:0;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{
+background:linear-gradient(145deg,#1a2939,#111b28);
+border:1px solid #2c3c4e;padding:17px;min-height:120px;transition:.2s
+}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:var(--gold);transform:translateY(-2px)}
+.card .tag{font:9px Arial;letter-spacing:2px;color:var(--gold)}
+.card h3{font-size:15px;font-weight:400;margin:12px 0 7px}
+.card p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+.room-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.room-btn,.small-btn{
+background:#172333;border:1px solid var(--line);
+color:#c6ced7;padding:9px 13px;font-size:11px
+}
+.room-btn.active,.small-btn:hover{border-color:var(--gold);color:var(--gold2)}
+.room-description{
+padding:15px;background:#172333;border-left:2px solid var(--gold);
+color:#b6c0ca;font-size:12px;line-height:2;margin-bottom:18px
+}
+.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{
+background:#101a27;border:1px solid #29394a;padding:14px;
+cursor:pointer;min-height:85px
+}
+.item:hover{border-color:var(--gold)}
+.item b{display:block;font-size:13px;font-weight:400;margin-bottom:8px}
+.item small{color:var(--muted);font-size:10px}
+.item em{float:right;color:var(--green);font-size:10px;font-style:normal}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input{flex:1;min-width:140px}
+.toolbar select{font-size:11px}
+.record{
+padding:14px;border-bottom:1px solid var(--line);cursor:pointer;
+display:flex;justify-content:space-between;gap:12px
+}
+.record:hover{background:#ffffff08}
+.record b{font-size:13px;font-weight:400}
+.record small{display:block;color:var(--muted);font-size:10px;margin-top:6px}
+.record em{font-style:normal;color:var(--gold);font-size:10px;white-space:nowrap}
+.dialogue{
+padding:20px;background:#172333;border:1px solid #34465b;
+line-height:2;font-size:13px;margin-bottom:15px
+}
+.speaker{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:10px}
+.choice{
+display:block;width:100%;text-align:left;background:#111b28;
+border:1px solid #34465b;color:var(--text);
+padding:13px;margin:9px 0;font-size:12px;line-height:1.7
+}
+.choice:hover{border-color:var(--gold);color:var(--gold2)}
+.achievement{
+padding:14px;border:1px solid var(--line);background:#152131;
+display:flex;justify-content:space-between;align-items:center;
+gap:12px;margin-bottom:9px
+}
+.achievement b{font-size:13px;font-weight:400}
+.achievement small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.locked{opacity:.42}
+.modal-bg{
+position:fixed;inset:0;background:#000b;display:none;
+align-items:center;justify-content:center;padding:18px;z-index:10
+}
+.modal-bg.show{display:flex}
+.modal{
+width:min(520px,100%);max-height:85vh;overflow:auto;
+background:#121e2c;border:1px solid var(--gold);padding:24px;
+box-shadow:0 20px 80px #000
+}
+.modal h3{font-weight:400;letter-spacing:2px;font-size:18px;margin:8px 0 15px}
+.modal p{font-size:13px;line-height:2;color:#c4ccd4;white-space:pre-line}
+.modal .close{float:right;background:transparent;border:0;color:var(--gold);font-size:20px}
+.modal-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.modal-actions button{flex:1;min-width:100px}
+textarea{width:100%;min-height:120px;line-height:1.8}
+.footer{font-size:10px;color:#677484;text-align:center;padding:25px 0}
+.toast{
+position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+background:#d5c29b;color:#111923;padding:11px 20px;
+font-size:12px;z-index:20;opacity:0;transition:.25s;pointer-events:none
+}
+.toast.show{opacity:1}
+.save-status{font-size:10px;color:var(--green);margin-top:8px}
+.danger-btn{border-color:#8b5555;color:#dba6a0}
+@media(max-width:700px){
+#app{padding:12px}
+.layout{grid-template-columns:1fr}
+aside{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+.side-title,.progress-wrap{grid-column:1/-1}
+.nav{font-size:11px}
+.main-panel{padding:16px}
+.grid,.item-grid{grid-template-columns:1fr}
+.brand{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+ <div class="login-card">
+  <div class="eyebrow">PEI PRIVATE COLLECTION</div>
+  <h1>THE PRIVATE VAULT</h1>
+  <div class="subtitle">裴氏私人保險庫管理系統</div>
+  <div style="height:30px"></div>
+  <div style="font-size:11px;color:#8994a2">AUTHORIZED ACCESS ONLY</div>
+  <input id="password" type="password" placeholder="輸入六位數通行密碼" maxlength="6">
+  <button class="gold-btn" onclick="login()">驗證身分</button>
+  <div id="loginError" class="error"></div>
+  <div style="font-size:10px;color:#586575;margin-top:20px">PEI GROUP · PRIVATE ARCHIVE DIVISION</div>
+ </div>
+</section>
+
+<div id="app" class="hidden">
+ <header>
+  <div>
+   <div class="brand">THE PRIVATE VAULT
+    <small>PEI YANHENG · PERSONAL ARCHIVE</small>
+   </div>
+   <div class="save-status" id="saveStatus">尚未手動存檔</div>
+  </div>
+  <div>
+   <div class="header-actions">
+    <button class="small-btn" onclick="manualSave()">💾 手動存檔</button>
+    <button class="small-btn" onclick="manualLoad()">↻ 讀取存檔</button>
+    <button class="small-btn danger-btn" onclick="restartGame()">重新開始</button>
+   </div>
+   <div class="status" style="text-align:right;margin-top:8px">
+    PRIVATE ACCESS ／ LEVEL 03<br><span id="clock"></span>
+   </div>
+  </div>
+ </header>
+
+ <div class="layout">
+  <aside>
+   <div class="side-title">ARCHIVE MENU</div>
+   <button class="nav active" data-page="overview" onclick="showPage('overview',this)">系統總覽 <span>01</span></button>
+   <button class="nav" data-page="rooms" onclick="showPage('rooms',this)">保險庫探索 <span>02</span></button>
+   <button class="nav" data-page="journal" onclick="showPage('journal',this)">私人檔案庫 <span id="journalCount">0</span></button>
+   <button class="nav" data-page="messages" onclick="showPage('messages',this)">私人訊息 <span>04</span></button>
+   <button class="nav" data-page="puzzles" onclick="showPage('puzzles',this)">加密資料夾 <span>05</span></button>
+   <button class="nav" data-page="collection" onclick="showPage('collection',this)">收藏與成就 <span>06</span></button>
+   <button class="nav" data-page="notes" onclick="showPage('notes',this)">私人備忘錄 <span>07</span></button>
+   <div class="progress-wrap">
+    探索完成度 <span id="progressText">0%</span>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div style="margin-top:8px">已發現 <span id="clueCount">0</span> 項資料</div>
+   </div>
+  </aside>
+
+  <main class="main-panel">
+   <section class="page active" id="overview">
+    <div class="page-head">
+     <h2>系統總覽</h2>
+     <p>歡迎回到私人保險庫。部分檔案需要進一步授權才能讀取。</p>
+    </div>
+    <div class="grid">
+     <div class="card clickable" onclick="showPage('rooms')"><div class="tag">EXPLORATION</div><h3>空間探索</h3><p>檢視私人收藏室、文件室與隱藏空間。</p></div>
+     <div class="card clickable" onclick="showPage('journal')"><div class="tag">ARCHIVE</div><h3>私人檔案</h3><p>查看已經找到的所有文件與探索紀錄。</p></div>
+     <div class="card clickable" onclick="showPage('messages')"><div class="tag">PRIVATE CHANNEL</div><h3>私人訊息</h3><p>讀取裴硯珩留下的訊息。</p></div>
+     <div class="card clickable" onclick="showPage('puzzles')"><div class="tag">ENCRYPTED</div><h3>加密資料夾</h3><p>輸入線索，解鎖更深層的私人資料。</p></div>
+    </div>
+    <div class="room-description" style="margin-top:18px">
+     <div style="color:var(--gold);letter-spacing:2px;font-size:10px">SYSTEM NOTICE</div>
+     這套系統的資料並非全部放在同一個資料夾中。部分內容需要妳親自探索、比對與解鎖。
+    </div>
+    <div class="page-head" style="margin-top:25px">
+     <h2>最新系統紀錄</h2>
+     <p id="latestLog">尚未產生探索紀錄。</p>
+    </div>
+   </section>
+
+   <section class="page" id="rooms">
+    <div class="page-head"><h2>保險庫探索</h2><p>選擇空間，調查其中的物件。每次探索都會留下紀錄。</p></div>
+    <div class="room-list" id="roomButtons"></div>
+    <div class="room-description" id="roomDescription"></div>
+    <div class="item-grid" id="roomItems"></div>
+   </section>
+
+   <section class="page" id="journal">
+    <div class="page-head"><h2>私人檔案庫</h2><p>所有已發現的資料都會收錄於此，沒有四筆紀錄上限。</p></div>
+    <div class="toolbar">
+     <input id="searchRecords" placeholder="搜尋檔案名稱或內容..." oninput="renderJournal()">
+     <select id="filterRecords" onchange="renderJournal()">
+      <option value="all">全部分類</option>
+      <option value="文件">文件</option>
+      <option value="物件">物件</option>
+      <option value="照片">照片</option>
+      <option value="訊息">訊息</option>
+      <option value="隱藏">隱藏資料</option>
+      <option value="紀錄">探索紀錄</option>
+     </select>
+    </div>
+    <div id="recordList"></div>
+    <div id="emptyRecords" style="color:var(--muted);font-size:12px;padding:20px 0">目前還沒有檔案。前往保險庫探索吧。</div>
+   </section>
+
+   <section class="page" id="messages">
+    <div class="page-head"><h2>私人訊息</h2><p>加密通訊紀錄 · PEI YANHENG</p></div>
+    <div class="dialogue">
+     <div class="speaker">SYSTEM MESSAGE · 23:18</div>
+     「如果妳看見這個介面，代表妳已經進入了我不常開放的私人資料區。」
+     <br><br>
+     「原本只是想把一些東西整理好。後來發現，有些東西似乎沒有必要整理得那麼清楚。」
+    </div>
+    <div id="messageChoices">
+     <button class="choice" onclick="reply('curious')">「你藏了什麼東西？」</button>
+     <button class="choice" onclick="reply('tease')">「原來你還有這麼多秘密。」</button>
+     <button class="choice" onclick="reply('gentle')">「我只是想看看你的生活。」</button>
+    </div>
+    <div id="messageReply"></div>
+    <div class="room-description" style="margin-top:20px">
+     私人通訊頻道狀態：<span style="color:var(--green)">已連線</span>
+    </div>
+   </section>
+
+   <section class="page" id="puzzles">
+    <div class="page-head"><h2>加密資料夾</h2><p>部分密碼藏在妳已經探索過的資料裡。</p></div>
+    <div class="card">
+     <div class="tag">FOLDER 01</div><h3>私人抽屜</h3>
+     <p>三位數密碼。提示：妳的身高，曾經出現在一段很普通的對話裡。</p>
+     <div style="display:flex;gap:8px;margin-top:15px">
+      <input id="drawerCode" placeholder="輸入三位數密碼" maxlength="3">
+      <button class="small-btn" onclick="unlockDrawer()">解鎖</button>
+     </div>
+     <div id="drawerResult" style="font-size:11px;color:var(--muted);margin-top:12px"></div>
+    </div>
+    <div class="card" style="margin-top:13px">
+     <div class="tag">FOLDER 02</div><h3>未命名的影像資料</h3>
+     <p>需要先找到三項指定資料，才會開放存取。</p>
+     <div id="photoFolderStatus" style="font-size:11px;color:var(--gold);margin-top:12px">權限尚未開放</div>
+     <button class="small-btn" style="margin-top:12px" onclick="openPhotoFolder()">檢查存取權限</button>
+    </div>
+    <div class="card" style="margin-top:13px">
+     <div class="tag">FOLDER 03</div><h3>最後一封信</h3>
+     <p>只有在完成指定探索後，才能查看這份資料。</p>
+     <div id="letterFolderStatus" style="font-size:11px;color:var(--gold);margin-top:12px">尚未解鎖</div>
+     <button class="small-btn" style="margin-top:12px" onclick="openFinalLetter()">檢查資料夾</button>
+    </div>
+   </section>
+
+   <section class="page" id="collection">
+    <div class="page-head"><h2>收藏與成就</h2><p>每一次發現，都會成為私人收藏的一部分。</p></div>
+    <div id="achievementList"></div>
+   </section>
+
+   <section class="page" id="notes">
+    <div class="page-head"><h2>私人備忘錄</h2><p>可以在這裡寫下妳自己的備註，內容會自動儲存。</p></div>
+    <textarea id="personalNote" placeholder="寫下妳的備註……" oninput="saveNote()"></textarea>
+    <div style="font-size:10px;color:var(--muted);margin-top:10px" id="noteStatus">自動儲存已啟用</div>
+    <div class="room-description" style="margin-top:20px">
+     <div class="speaker">UNSIGNED NOTE</div>
+     「有些東西不需要被別人理解。自己知道它為什麼重要，就夠了。」
+    </div>
+   </section>
+  </main>
+ </div>
+ <div class="footer">PEI GROUP · CONFIDENTIAL ARCHIVE · VERSION 2.1</div>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+ <div class="modal">
+  <button class="close" onclick="closeModal()">×</button>
+  <div class="eyebrow" id="modalTag">ARCHIVE DETAIL</div>
+  <h3 id="modalTitle"></h3>
+  <p id="modalText"></p>
+  <div class="modal-actions" id="modalActions"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SAVE_KEY="pei_vault_game_2026_v21";
+const MANUAL_KEY="pei_vault_manual_save_v21";
+
+const rooms=[
+{id:"documents",name:"私人文件室",desc:"深色木質書櫃沿著牆面排列。室內沒有多餘的裝飾，只有一盞桌燈亮著。桌面上的文件被整齊分類，最裡側還有一個上鎖的抽屜。"},
+{id:"watches",name:"腕錶收藏室",desc:"玻璃展示櫃內陳列著不同年份的腕錶。燈光落在金屬錶殼上，映出很淡的冷光。每一只錶都有自己的編號。"},
+{id:"art",name:"私人藝術收藏室",desc:"房間比想像中寬敞。牆面掛著幾件收藏作品，中央是一張低矮的展示桌。角落有一只沒有標示名稱的相框。"},
+{id:"private",name:"私人休息室",desc:"這裡不像其他空間那麼正式。深灰色沙發、閱讀燈與一張使用痕跡明顯的書桌，留下了生活的痕跡。"},
+{id:"hidden",name:"隱藏檔案區",desc:"這個區域原本不在公開地圖上。需要取得特殊權限才能完整讀取其中的資料。"}
+];
+
+const objects=[
+{id:"letter",room:"documents",name:"未寄出的信",type:"文件",tag:"DOCUMENT 001",text:"信紙是偏暖的白色，紙張邊緣有細微的壓痕。信的開頭沒有稱謂，只有一行字：\n\n「有些話當面說，反而不容易。」\n\n後面的內容被折起來，像是曾經有人讀過，又重新收好。"},
+{id:"contract",room:"documents",name:"家族文件副本",type:"文件",tag:"DOCUMENT 002",text:"一份經過整理的家族資產文件副本。大部分內容與日常管理有關，最後一頁卻多了一行手寫備註：\n\n「私人收藏部分，不列入公開清單。」"},
+{id:"pen",room:"documents",name:"鋼筆",type:"物件",tag:"OBJECT 001",text:"一支深黑色鋼筆，筆身沒有明顯品牌標誌。筆帽內側刻著簡短的縮寫。它似乎經常被使用，金屬邊緣有很輕的磨痕。"},
+{id:"drawer",room:"documents",name:"上鎖的私人抽屜",type:"隱藏",tag:"RESTRICTED",text:"抽屜表面沒有標籤，只有一個三位數密碼鎖。解鎖後才能查看裡面的內容。"},
+{id:"watch",room:"watches",name:"腕錶編號 08",type:"物件",tag:"COLLECTION 008",text:"一只低調的銀灰色腕錶，錶盤簡潔，沒有多餘裝飾。錶帶經過細緻保養，旁邊附著一張收藏紀錄卡。\n\n備註：佩戴頻率高於其他收藏。"},
+{id:"watch2",room:"watches",name:"腕錶編號 12",type:"物件",tag:"COLLECTION 012",text:"深色錶盤搭配金屬錶殼，整體設計偏正式。收藏紀錄顯示，它通常只在重要場合使用。"},
+{id:"watch3",room:"watches",name:"腕錶編號 03",type:"物件",tag:"COLLECTION 003",text:"這只腕錶的年份較早，錶盒內附有一張手寫卡片：\n\n「留著就好。」"},
+{id:"photo",room:"art",name:"沒有署名的照片",type:"照片",tag:"IMAGE 001",text:"照片裡是一個採光很好的室內空間。窗邊放著一張椅子，桌上有一本翻開的書。畫面沒有拍到人物，但照片背面寫著一個日期。"},
+{id:"painting",room:"art",name:"抽象畫作",type:"物件",tag:"ARTWORK 006",text:"以灰藍與暖金色構成的抽象畫。畫面沒有明確主題，卻有一條很細的金色線條穿過中央。收藏備註只有一句：\n\n「光線好的時候，會想起某個午後。」"},
+{id:"frame",room:"art",name:"角落的相框",type:"照片",tag:"IMAGE 002",text:"相框裡的照片被刻意朝內放置。翻過來後，能看到一張很普通的生活照。背面沒有日期，只有兩個字：\n\n「留存。」"},
+{id:"book",room:"private",name:"閱讀中的書",type:"物件",tag:"OBJECT 004",text:"書頁停在中間的位置，書籤沒有夾在頁面正中央，而是微微偏向右側。頁邊有幾處鉛筆標記，像是讀到一半暫時離開。"},
+{id:"glasses",room:"private",name:"眼鏡盒",type:"物件",tag:"OBJECT 005",text:"霧面深灰色眼鏡盒，內側有柔軟的絨布。裡面是一副窄框銀灰色眼鏡，鏡片擦拭得很乾淨。"},
+{id:"coffee",room:"private",name:"咖啡杯",type:"物件",tag:"OBJECT 006",text:"一只深色陶瓷杯，杯底還有淡淡的咖啡痕跡。杯墊被放得很整齊，旁邊有一張便條紙。"},
+{id:"note",room:"private",name:"桌邊便條",type:"文件",tag:"NOTE 009",text:"便條紙上寫著幾項工作提醒，最後一行字跡明顯比前面放鬆：\n\n「記得把那本書還給她。」"},
+{id:"box",room:"hidden",name:"深色收藏盒",type:"隱藏",tag:"RESTRICTED 02",text:"收藏盒內放著一枚簡約的金屬書籤。盒內附有一張小卡片：\n\n「她說過喜歡這種款式。」"},
+{id:"voice",room:"hidden",name:"語音備忘錄",type:"隱藏",tag:"RESTRICTED 03",text:"語音備忘錄的文字轉錄：\n\n「今天的會議比預期晚了一點。原本想早些回去，但還有一件事沒有處理好。」\n\n停頓片刻後，後面又補了一句：\n\n「她明天應該會喜歡那個安排。」"}
+];
+
+const defaultState=()=>({
+unlocked:false,found:[],records:[],replies:[],achievements:[],
+note:"",last:"尚未產生探索紀錄。",activeRoom:"documents",
+drawerOpen:false,photoOpen:false,finalOpen:false
+});
+let state=defaultState();
+
+function clone(obj){return JSON.parse(JSON.stringify(obj))}
+function loadAuto(){
+try{
+const raw=localStorage.getItem(SAVE_KEY);
+if(raw)state={...defaultState(),...JSON.parse(raw)};
+}catch(e){state=defaultState()}
+}
+function save(){
+try{
+localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+updateStats();
+}catch(e){toast("自動存檔失敗，請檢查瀏覽器儲存空間。")}
+}
+function login(){
+if(document.getElementById("password").value==="061288"){
+state.unlocked=true;save();enterApp();
+}else{
+document.getElementById("loginError").textContent="通行密碼錯誤，請重新輸入。";
+}
+}
+document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+
+function enterApp(){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+init();
+}
+function init(){
+renderRooms();renderJournal();renderAchievements();
+document.getElementById("personalNote").value=state.note||"";
+document.getElementById("latestLog").textContent=state.last;
+updateStats();updateFolders();
+updateReplyDisplay();
+document.getElementById("clock").textContent=new Date().toLocaleString("zh-TW",{hour12:false});
+setInterval(()=>{const el=document.getElementById("clock");if(el)el.textContent=new Date().toLocaleString("zh-TW",{hour12:false})},1000);
+}
+function showPage(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+if(btn)btn.classList.add("active");
+else{
+const n=document.querySelector('[data-page="'+id+'"]');
+if(n)n.classList.add("active");
+}
+if(id==="journal")renderJournal();
+if(id==="collection")renderAchievements();
+}
+function goPage(id){showPage(id)}
+function toast(msg){
+const t=document.getElementById("toast");
+t.textContent=msg;t.classList.add("show");
+setTimeout(()=>t.classList.remove("show"),1900);
+}
+function addRecord(id,title,type,tag,text){
+if(!state.records.some(r=>r.id===id)){
+state.records.unshift({
+id,title,type,tag,text,
+date:new Date().toLocaleString("zh-TW")
+});
+state.last="最新發現："+title;
+save();renderJournal();
+toast("已新增檔案紀錄："+title);
+}
+}
+function addLog(title,text){
+const id="log_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+state.records.unshift({
+id,title,type:"紀錄",tag:"EXPLORATION LOG",
+text,date:new Date().toLocaleString("zh-TW")
+});
+state.last="最新紀錄："+title;
+save();renderJournal();
+}
+function renderRooms(){
+const btns=document.getElementById("roomButtons");
+btns.innerHTML="";
+rooms.forEach(r=>{
+const b=document.createElement("button");
+b.className="room-btn "+(state.activeRoom===r.id?"active":"");
+b.textContent=r.name;b.onclick=()=>selectRoom(r.id);
+btns.appendChild(b);
+});
+selectRoom(state.activeRoom,false);
+}
+function selectRoom(id){
+state.activeRoom=id;
+const r=rooms.find(x=>x.id===id);
+document.getElementById("roomDescription").textContent=r.desc;
+const list=document.getElementById("roomItems");list.innerHTML="";
+objects.filter(o=>o.room===id).forEach(o=>{
+const div=document.createElement("div");div.className="item";
+const found=state.found.includes(o.id);
+div.innerHTML="<b></b><small></small>";
+div.querySelector("b").textContent=o.name;
+if(found){
+const em=document.createElement("em");em.textContent="已探索";
+div.querySelector("b").appendChild(em);
+}
+div.querySelector("small").textContent=o.tag;
+div.onclick=()=>explore(o.id);
+list.appendChild(div);
+});
+document.querySelectorAll(".room-btn").forEach((b,i)=>{
+b.classList.toggle("active",rooms[i].id===id);
+});
+}
+function explore(id){
+const obj=objects.find(o=>o.id===id);
+if(!obj)return;
+if(id==="drawer"&&!state.drawerOpen){
+openModal(obj.tag,obj.name,obj.text+"\n\n需要先解開密碼鎖。",[
+["前往加密資料夾",()=>{closeModal();showPage("puzzles")}]
+]);return;
+}
+if(obj.room==="hidden"&&!state.photoOpen){
+openModal("ACCESS DENIED",obj.name,"這個區域尚未開放。請先取得特殊權限。",[
+["查看加密資料夾",()=>{closeModal();showPage("puzzles")}]
+]);return;
+}
+state.found=[...new Set([...state.found,id])];
+addRecord(id,obj.name,obj.type,obj.tag,obj.text);
+addLog("探索："+obj.name,"妳調查了「"+obj.name+"」，系統已將這次發現加入探索紀錄。");
+if(id==="letter")unlockAchievement("first");
+if(id==="photo")unlockAchievement("photo");
+if(state.found.length>=5)unlockAchievement("five");
+if(state.found.length>=10)unlockAchievement("ten");
+if(["letter","watch","photo"].every(x=>state.found.includes(x)))unlockAchievement("trio");
+if(id==="frame")unlockAchievement("frame");
+openModal(obj.tag,obj.name,obj.text,[
+["收進收藏",()=>{closeModal();toast("已確認收藏。")}],
+["查看私人檔案庫",()=>{closeModal();showPage("journal")}]
+]);
+renderRooms();updateFolders();renderAchievements();save();
+}
+function renderJournal(){
+const list=document.getElementById("recordList");
+if(!list)return;
+const q=(document.getElementById("searchRecords")?.value||"").toLowerCase();
+const f=document.getElementById("filterRecords")?.value||"all";
+const records=state.records.filter(r=>(f==="all"||r.type===f)&&
+(r.title+" "+r.text+" "+r.tag).toLowerCase().includes(q));
+list.innerHTML="";
+document.getElementById("emptyRecords").style.display=records.length?"none":"block";
+records.forEach(r=>{
+const div=document.createElement("div");div.className="record";
+const left=document.createElement("div");
+const b=document.createElement("b");b.textContent=r.title;
+const small=document.createElement("small");small.textContent=r.date+" · "+r.tag;
+left.append(b,small);
+const em=document.createElement("em");em.textContent=r.type;
+div.append(left,em);div.onclick=()=>openRecord(r.id);
+list.appendChild(div);
+});
+document.getElementById("journalCount").textContent=state.records.length;
+}
+function openRecord(id){
+const r=state.records.find(x=>x.id===id);if(!r)return;
+openModal(r.tag,r.title,r.text,[["返回檔案庫",closeModal]]);
+}
+function openModal(tag,title,text,actions=[]){
+document.getElementById("modalTag").textContent=tag;
+document.getElementById("modalTitle").textContent=title;
+document.getElementById("modalText").textContent=text;
+const a=document.getElementById("modalActions");a.innerHTML="";
+actions.forEach(([label,fn])=>{
+const b=document.createElement("button");
+b.className="small-btn";b.textContent=label;b.onclick=fn;
+a.appendChild(b);
+});
+document.getElementById("modalBg").classList.add("show");
+}
+function closeModal(){document.getElementById("modalBg").classList.remove("show")}
+
+function unlockDrawer(){
+const v=document.getElementById("drawerCode").value;
+if(v==="168"){
+state.drawerOpen=true;
+addRecord("drawer_contents","抽屜內的收藏","隱藏","PRIVATE DRAWER",
+"抽屜裡放著一只深藍色絨布盒。盒內是一枚金屬書籤，旁邊還有一張摺好的卡片。\n\n卡片上寫著：\n「她上次說，這個很適合放在書裡。」");
+addLog("私人抽屜已解鎖","妳成功輸入密碼，取得私人抽屜的存取權限。");
+unlockAchievement("drawer");
+document.getElementById("drawerResult").textContent="驗證成功。私人抽屜已開啟。";
+toast("私人抽屜已解鎖");
+openModal("PRIVATE DRAWER","抽屜內的收藏",
+"深藍色絨布盒裡放著一枚金屬書籤。旁邊的卡片寫著：\n\n「她上次說，這個很適合放在書裡。」",
+[["收進檔案庫",closeModal]]);
+}else{
+document.getElementById("drawerResult").textContent="密碼不正確。請回到檔案中尋找提示。";
+}
+save();updateFolders();
+}
+function openPhotoFolder(){
+const required=["letter","watch","photo"];
+if(!required.every(id=>state.found.includes(id))){
+document.getElementById("photoFolderStatus").textContent=
+"尚缺少指定線索：未寄出的信、腕錶編號 08、沒有署名的照片。";
+toast("存取權限不足");return;
+}
+state.photoOpen=true;
+addRecord("photo_folder","未命名影像資料夾","隱藏","UNLOCKED FOLDER",
+"資料夾內有一張照片與一份簡短說明。\n\n照片拍攝於一個午後。桌面上放著兩只杯子，窗外的光線落在木質地板上。\n\n備註：原本打算等她來的時候再拍。");
+addLog("影像資料夾已解鎖","三項指定線索已齊全，影像資料夾現在可以讀取。");
+unlockAchievement("folder");
+updateFolders();
+openModal("UNLOCKED FOLDER","未命名的影像資料",
+"資料夾已成功開啟。新的檔案已收錄至私人檔案庫。",
+[["查看檔案",()=>{closeModal();showPage("journal")}]]
+);
+}
+function openFinalLetter(){
+if(!state.drawerOpen||!state.photoOpen){
+document.getElementById("letterFolderStatus").textContent=
+"需要先解鎖私人抽屜與影像資料夾。";
+toast("尚未符合解鎖條件");return;
+}
+state.finalOpen=true;
+const txt="霽微：\n\n如果妳真的看到了這封信，代表妳大概已經把這裡翻得差不多了。\n\n我原本沒有打算把這些東西整理成一套系統。只是後來發現，很多東西放在一起，會比單獨收著更有意義。\n\n有些收藏是因為喜歡，有些紀錄是因為重要。\n\n至於妳看到的那些——我想，妳應該知道答案。\n\n裴硯珩";
+addRecord("final_letter","最後一封信","隱藏","FINAL PRIVATE LETTER",txt);
+addLog("最後一封信已讀取","妳完成了主要探索，取得最後一份私人信件。");
+unlockAchievement("ending");
+updateFolders();
+openModal("FINAL PRIVATE LETTER","最後一封信",txt,[
+["收進檔案庫",()=>{closeModal();showPage("journal")}]
+]);
+}
+function updateFolders(){
+const p=document.getElementById("photoFolderStatus");
+const l=document.getElementById("letterFolderStatus");
+if(p)p.textContent=state.photoOpen?"權限已開放。":"權限尚未開放";
+if(l)l.textContent=state.finalOpen?"已解鎖。":"尚未解鎖";
+}
+function reply(kind){
+if(state.replies.includes(kind)){
+toast("這個回覆已經看過了。");return;
+}
+state.replies.push(kind);
+const replies={
+curious:"「沒什麼特別的。」他停了一下，像是在斟酌用詞。「只是一些不太想隨便丟掉的東西。」",
+tease:"「妳倒是很有耐心。」訊息很快又跳出一條。「不過既然都看到了，就慢慢看吧。」",
+gentle:"「我知道。」過了一會兒，他又補上一句：「所以才沒有把妳的權限關掉。」"
+};
+addRecord("reply_"+kind,"私人訊息回覆："+({curious:"好奇",tease:"調侃",gentle:"溫和"}[kind]),
+"訊息","PRIVATE CHAT",replies[kind]);
+addLog("私人訊息互動","妳選擇了一種方式回覆裴硯珩。");
+if(state.replies.length>=3)unlockAchievement("chat");
+updateReplyDisplay();save();
+}
+function updateReplyDisplay(){
+const area=document.getElementById("messageReply");
+if(!area)return;
+area.innerHTML="";
+const replies={
+curious:"「沒什麼特別的。」他停了一下，像是在斟酌用詞。「只是一些不太想隨便丟掉的東西。」",
+tease:"「妳倒是很有耐心。」訊息很快又跳出一條。「不過既然都看到了，就慢慢看吧。」",
+gentle:"「我知道。」過了一會兒，他又補上一句：「所以才沒有把妳的權限關掉。」"
+};
+state.replies.forEach(k=>{
+const box=document.createElement("div");box.className="dialogue";
+const label=document.createElement("div");label.className="speaker";
+label.textContent="PEI YANHENG · REPLY";
+const p=document.createElement("div");p.textContent=replies[k];
+box.append(label,p);area.appendChild(box);
+});
+}
+const achievements=[
+{id:"first",name:"第一份收藏",desc:"找到第一項私人資料。"},
+{id:"photo",name:"影像留存",desc:"找到沒有署名的照片。"},
+{id:"five",name:"初步探索者",desc:"累積五項探索發現。"},
+{id:"ten",name:"熟悉的訪客",desc:"累積十項探索發現。"},
+{id:"trio",name:"拼湊線索",desc:"找到三項主要線索。"},
+{id:"drawer",name:"私人抽屜",desc:"成功解開私人抽屜。"},
+{id:"frame",name:"翻轉相框",desc:"發現相框背面的文字。"},
+{id:"folder",name:"隱藏影像",desc:"解鎖未命名的影像資料夾。"},
+{id:"chat",name:"私人頻道",desc:"完成三種不同的訊息回覆。"},
+{id:"ending",name:"最後一封信",desc:"完成主要保險庫探索。"}
+];
+function unlockAchievement(id){
+if(state.achievements.includes(id))return;
+state.achievements.push(id);save();renderAchievements();
+toast("取得新成就！");
+}
+function renderAchievements(){
+const list=document.getElementById("achievementList");if(!list)return;
+list.innerHTML="";
+achievements.forEach(a=>{
+const done=state.achievements.includes(a.id);
+const div=document.createElement("div");
+div.className="achievement "+(done?"":"locked");
+const left=document.createElement("div");
+const b=document.createElement("b");b.textContent=a.name;
+const small=document.createElement("small");small.textContent=a.desc;
+left.append(b,small);
+const badge=document.createElement("span");
+badge.style.color=done?"var(--gold)":"var(--muted)";
+badge.style.fontSize="11px";badge.textContent=done?"已取得":"未解鎖";
+div.append(left,badge);list.appendChild(div);
+});
+}
+function updateStats(){
+const total=objects.length;
+const count=state.found.length;
+const pct=Math.min(100,Math.round(count/total*100));
+const c=document.getElementById("clueCount");
+const p=document.getElementById("progressText");
+const bar=document.getElementById("progressBar");
+const latest=document.getElementById("latestLog");
+const journal=document.getElementById("journalCount");
+if(c)c.textContent=state.records.length;
+if(p)p.textContent=pct+"%";
+if(bar)bar.style.width=pct+"%";
+if(latest)latest.textContent=state.last;
+if(journal)journal.textContent=state.records.length;
+}
+function saveNote(){
+state.note=document.getElementById("personalNote").value;
+save();
+document.getElementById("noteStatus").textContent=
+"已儲存 · "+new Date().toLocaleTimeString("zh-TW");
+}
+
+// 手動存檔：保存當下完整進度
+function manualSave(){
+try{
+state.unlocked=true;
+localStorage.setItem(MANUAL_KEY,JSON.stringify(state));
+localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+document.getElementById("saveStatus").textContent=
+"手動存檔完成 · "+new Date().toLocaleString("zh-TW");
+toast("💾 存檔成功！進度已保存。");
+}catch(e){
+toast("存檔失敗，請檢查瀏覽器儲存空間。");
+}
+}
+
+// 讀取手動存檔：以手動存檔覆蓋目前進度
+function manualLoad(){
+try{
+const raw=localStorage.getItem(MANUAL_KEY);
+if(!raw){
+toast("目前沒有手動存檔，請先保存一次。");
+return;
+}
+if(!confirm("確定讀取上一次的手動存檔？目前進度會被覆蓋。"))return;
+const loaded=JSON.parse(raw);
+state={...defaultState(),...loaded};
+localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+toast("讀取成功，正在載入存檔……");
+setTimeout(()=>location.reload(),500);
+}catch(e){
+toast("讀取失敗，存檔可能已損毀。");
+}
+}
+
+// 重新開始：清除本版本自動與手動存檔
+function restartGame(){
+if(!confirm("確定要重新開始嗎？目前遊戲進度將被清除。"))return;
+if(!confirm("最後確認：連同手動存檔一起刪除，重新開始？"))return;
+localStorage.removeItem(SAVE_KEY);
+localStorage.removeItem(MANUAL_KEY);
+state=defaultState();
+location.reload();
+}
+
+// 初始化
+loadAuto();
+if(state.unlocked)enterApp();
+</script>
+</body>
+</html>

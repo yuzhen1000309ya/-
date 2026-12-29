@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE PRIVATE VAULT</title>
+<style>
+:root{
+ --bg:#11100f;--panel:#1d1a17;--panel2:#27221c;
+ --gold:#c7a875;--pale:#ead9b8;--muted:#938a7d;
+ --line:#463b2d;--white:#eee9df;--green:#9eaf91;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:"Noto Serif TC","Songti TC",serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#login{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#3a3023,#11100f 70%)}
+.login-card{width:min(420px,100%);padding:38px 27px;text-align:center;border:1px solid #68553a;background:#191612;box-shadow:0 25px 90px #0009}
+.seal{width:65px;height:65px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:0 auto 20px;color:var(--gold);font-size:26px}
+.eyebrow{font:9px Arial;letter-spacing:3px;color:var(--gold)}
+h1{font-size:25px;letter-spacing:5px;font-weight:400;margin:13px 0}
+.muted{color:var(--muted)}
+.login-card p{font-size:11px;line-height:2;color:var(--muted)}
+input{background:#100f0e;border:1px solid var(--line);color:var(--pale);padding:13px;outline:none}
+#pass{width:220px;text-align:center;letter-spacing:8px;font-size:20px;margin:15px}
+.gold{background:var(--gold);color:#18130d;border:1px solid var(--gold);padding:12px 18px;font-size:11px;letter-spacing:2px}
+.gold:hover{background:var(--pale)}
+.outline{background:transparent;color:var(--gold);border:1px solid var(--line);padding:10px 14px;font-size:11px;letter-spacing:1px}
+.outline:hover{border-color:var(--gold);background:#2a241c}
+#loginError{height:18px;color:#d58f83;font-size:11px}
+#game{display:none;max-width:1250px;margin:auto;padding:18px 24px 55px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 0 18px;border-bottom:1px solid var(--line);gap:15px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold)}
+.brand b{font-weight:400;letter-spacing:2px;font-size:13px}
+.brand small{display:block;color:var(--muted);font:8px Arial;letter-spacing:2px;margin-top:5px}
+.status{text-align:right;font:9px Arial;letter-spacing:1px;color:var(--green);line-height:1.8}
+.hero{padding:25px 0 18px}
+.hero .eyebrow{margin-bottom:10px}
+.hero h1{font-size:clamp(25px,5vw,37px);margin:0 0 8px}
+.hero p{font-size:11px;line-height:1.9;color:var(--muted);margin:0}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.progress-wrap{margin:12px 0 20px}
+.progress-meta{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:7px;letter-spacing:1px}
+.progress{height:4px;background:#30291f}
+.progress i{display:block;width:0;height:100%;background:var(--gold);transition:.3s}
+.columns{display:grid;grid-template-columns:220px minmax(0,1fr);gap:15px}
+.sidebar,.stage{background:var(--panel);border:1px solid var(--line)}
+.sidebar{padding:16px;height:max-content}
+.side-title{font:9px Arial;letter-spacing:3px;color:var(--gold);margin:3px 0 13px}
+.nav{display:grid;gap:6px}
+.nav button{background:transparent;border:1px solid transparent;text-align:left;color:#bdb4a7;padding:11px;font-size:11px}
+.nav button.active,.nav button:hover{border-color:#625039;background:#2a241d;color:var(--pale)}
+.nav button:disabled{opacity:.35;cursor:not-allowed}
+.inventory{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.inventory-list{font-size:10px;color:var(--muted);line-height:2}
+.inventory-list span{color:var(--pale)}
+.stage{min-height:560px;padding:22px;position:relative;overflow:hidden}
+.scene-head{display:flex;justify-content:space-between;align-items:start;gap:12px;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:18px}
+.scene-head h2{font-size:19px;letter-spacing:3px;font-weight:400;margin:5px 0}
+.scene-head p{font-size:10px;color:var(--muted);margin:0}
+.scene-code{font:9px Arial;color:var(--gold);letter-spacing:2px}
+.scene-text{font-size:12px;color:#c4bbae;line-height:2.1;margin:16px 0}
+.message{background:#25211b;border-left:2px solid var(--gold);padding:15px 17px;margin:17px 0}
+.message .from{font:9px Arial;letter-spacing:2px;color:var(--gold);margin-bottom:8px}
+.message p{font-size:12px;line-height:2;margin:0;color:var(--white)}
+.choices{display:grid;gap:9px;margin-top:18px}
+.choice{background:#211d18;border:1px solid #4a3e2d;color:var(--white);padding:14px;text-align:left;font-size:12px;line-height:1.7;transition:.2s}
+.choice:hover{border-color:var(--gold);background:#2d261d}
+.choice small{display:block;color:var(--gold);font:9px Arial;letter-spacing:2px;margin-bottom:5px}
+.room-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.room{background:linear-gradient(145deg,#30271d,#1b1814);border:1px solid var(--line);padding:18px;min-height:155px;text-align:left;color:var(--white);position:relative}
+.room:hover{border-color:var(--gold);transform:translateY(-2px)}
+.room .symbol{font-size:32px;color:var(--gold);margin-bottom:14px}
+.room h3{font-size:14px;font-weight:400;margin:0 0 6px}
+.room p{font-size:10px;color:var(--muted);line-height:1.7;margin:0}
+.room .tag{position:absolute;top:12px;right:12px;font:8px Arial;color:var(--gold)}
+.objects{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.object{background:#242019;border:1px solid var(--line);padding:16px;text-align:left;color:var(--white)}
+.object:hover{border-color:var(--gold)}
+.object .symbol{font-size:27px;color:var(--gold);margin-bottom:10px}
+.object strong{font-size:12px;font-weight:400;display:block}
+.object small{display:block;color:var(--muted);font-size:10px;margin-top:7px;line-height:1.7}
+.clue{border:1px dashed #766044;padding:15px;margin:12px 0;background:#211d17}
+.clue label{font:9px Arial;color:var(--gold);letter-spacing:2px}
+.clue p{font-size:12px;line-height:1.9;margin:8px 0 0}
+.dialogue{display:grid;gap:9px;margin-top:16px}
+.dialogue button{padding:13px;text-align:left;background:#211e19;border:1px solid var(--line);color:var(--white);font-size:11px;line-height:1.8}
+.dialogue button:hover{border-color:var(--gold)}
+.input-row{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.input-row input{width:150px;letter-spacing:7px;text-align:center}
+.log{border-top:1px solid var(--line);margin-top:20px;padding-top:13px}
+.log p{font-size:10px;color:var(--muted);line-height:1.8;margin:4px 0}
+.log p::before{content:"› ";color:var(--gold)}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--gold);color:#19140d;padding:12px 20px;font-size:11px;z-index:20;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-bg{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:18px;z-index:15}
+.modal-bg.show{display:flex}
+.modal{width:min(500px,100%);background:#211d18;border:1px solid #806a48;padding:23px;max-height:85vh;overflow:auto}
+.modal h3{font-size:17px;font-weight:400;letter-spacing:2px}
+.modal p{font-size:12px;line-height:2;color:#c7bdae}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+footer{font:8px Arial;letter-spacing:2px;color:#756c60;padding:17px 0;border-top:1px solid var(--line);margin-top:20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){
+ #game{padding:12px 11px 35px}
+ .columns{grid-template-columns:1fr}
+ .sidebar{padding:10px}
+ .nav{grid-template-columns:repeat(3,1fr)}
+ .nav button{text-align:center;padding:9px 4px;font-size:10px}
+ .inventory{display:none}
+ .stage{padding:15px;min-height:530px}
+}
+@media(max-width:420px){
+ .room-grid,.objects{grid-template-columns:1fr 1fr;gap:8px}
+ .room{padding:12px;min-height:145px}
+ .object{padding:12px}
+ .scene-head h2{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+ <div class="login-card">
+  <div class="seal">裴</div>
+  <div class="eyebrow">PEI PRIVATE COLLECTION</div>
+  <h1>私人收藏室</h1>
+  <p>PRIVATE VAULT · INTERACTIVE ARCHIVE<br>此檔案由裴硯珩本人建立。</p>
+  <input id="pass" type="password" maxlength="6" placeholder="••••••" inputmode="numeric">
+  <br><button class="gold" onclick="login()">進入私人系統</button>
+  <div id="loginError"></div>
+  <p style="font-size:9px;margin-top:24px">RESTRICTED ACCESS · 2026</p>
+ </div>
+</div>
+
+<div id="game">
+ <header>
+  <div class="brand"><div class="brand-icon">裴</div><div><b>裴氏私人收藏管理中心</b><small>PEI PRIVATE COLLECTION ARCHIVE</small></div></div>
+  <div class="status">● SYSTEM ONLINE<br><span style="color:var(--muted)">PRINCIPAL ACCESS</span></div>
+ </header>
+
+ <section class="hero">
+  <div class="eyebrow">INTERACTIVE STORY / CASE 006</div>
+  <h1>THE PRIVATE VAULT</h1>
+  <p>一件沒有編號的收藏品，一份未完成的私人紀錄。<br>妳受邀進入這裡，替他找出被遺漏的那個答案。</p>
+ </section>
+
+ <div class="topline">
+  <span class="eyebrow">INVESTIGATION PROGRESS</span>
+  <span id="progressText" class="muted" style="font-size:10px">0 / 6 線索</span>
+ </div>
+ <div class="progress-wrap"><div class="progress"><i id="progressBar"></i></div></div>
+
+ <div class="columns">
+  <aside class="sidebar">
+   <div class="side-title">ARCHIVE NAVIGATION</div>
+   <div class="nav">
+    <button class="active" data-page="story" onclick="go('story',this)">✧　私人訊息</button>
+    <button data-page="map" onclick="go('map',this)">⌂　保險庫地圖</button>
+    <button data-page="archive" onclick="go('archive',this)">▤　已發現線索</button>
+    <button data-page="drawer" onclick="go('drawer',this)" id="drawerNav" disabled>▣　私人抽屜</button>
+    <button data-page="ending" onclick="go('ending',this)" id="endingNav" disabled>✦　最終紀錄</button>
+   </div>
+   <div class="inventory">
+    <div class="side-title">YOUR INVENTORY</div>
+    <div id="inventory" class="inventory-list">尚未取得任何線索。</div>
+   </div>
+   <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px">
+    <button class="outline" style="width:100%" onclick="saveGame()">保存目前進度</button>
+    <button class="outline" style="width:100%;margin-top:7px" onclick="resetAsk()">重新開始</button>
+   </div>
+  </aside>
+
+  <main class="stage">
+   <section id="page-story" class="page">
+    <div class="scene-head">
+     <div><div class="scene-code">INCOMING MESSAGE / 23:18</div><h2>一則私人訊息</h2><p>發件人：裴硯珩</p></div>
+     <span class="eyebrow">NEW</span>
+    </div>
+    <div class="message">
+     <div class="from">裴硯珩　／　私人訊息</div>
+     <p>妳現在方便嗎？</p>
+     <p style="margin-top:9px">收藏室有一件東西，原本應該有完整的編號和紀錄，但今天整理資料時，發現它不見了。</p>
+     <p style="margin-top:9px">我不認為是遺失。比較像是有人刻意把它從清單裡移出去。</p>
+     <p style="margin-top:9px">我把系統權限暫時開給妳。可以幫我看一下嗎？</p>
+    </div>
+    <p class="scene-text">訊息的最後附上一張收藏室的平面圖。畫面停留了幾秒，另一則訊息接著跳出。</p>
+    <div class="message">
+     <div class="from">裴硯珩</div>
+     <p>不用急。妳可以慢慢看。<br>有任何不確定的地方，直接問我。</p>
+    </div>
+    <div class="choices">
+     <button class="choice" onclick="reply('我幫你查。先把資料庫打開。','他很快回覆：好。入口權限已經替妳開啟了。')"><small>OPTION 01</small>「我幫你查。先把資料庫打開。」</button>
+     <button class="choice" onclick="reply('你自己找不到嗎？','訊息停了片刻。他回覆：找得到的話，我就不會特別找妳了。')"><small>OPTION 02</small>「你自己找不到嗎？」</button>
+     <button class="choice" onclick="reply('你是不是有事情沒告訴我？','他回覆：有。但我想等妳找到那件東西，再慢慢告訴妳。')"><small>OPTION 03</small>「你是不是有事情沒告訴我？」</button>
+    </div>
+    <div id="replyResult" class="message hidden"></div>
+    <button class="gold" style="margin-top:18px" onclick="go('map')">前往收藏室 →</button>
+   </section>
+
+   <section id="page-map" class="page hidden">
+    <div class="scene-head"><div><div class="scene-code">LOCATION SELECT</div><h2>保險庫平面圖</h2><p>選擇妳想調查的區域。</p></div><span class="eyebrow">4 ZONES</span></div>
+    <p class="scene-text">收藏室分成四個主要區域。部分櫃位需要取得特定線索後才會開放。</p>
+    <div class="room-grid">
+     <button class="room" onclick="room('desk')"><span class="tag">OPEN</span><div class="symbol">▤</div><h3>私人文書室</h3><p>書桌、文件櫃與一份未歸檔的紀錄。</p></button>
+     <button class="room" onclick="room('watch')"><span class="tag">OPEN</span><div class="symbol">⌚</div><h3>腕錶收藏區</h3><p>一排腕錶展示櫃，A-04 有特殊標記。</p></button>
+     <button class="room" onclick="room('art')"><span class="tag">OPEN</span><div class="symbol">▧</div><h3>藝術收藏區</h3><p>畫作與攝影作品，牆上有一張沒有標題的照片。</p></button>
+     <button class="room" onclick="room('private')"><span class="tag" id="privateTag">LOCKED</span><div class="symbol">✧</div><h3>私人收藏室</h3><p>目前尚未開放。需要找到三份核心線索。</p></button>
+    </div>
+   </section>
+
+   <section id="page-room" class="page hidden">
+    <div class="scene-head"><div><div class="scene-code" id="roomCode">ZONE / A</div><h2 id="roomTitle">私人文書室</h2><p id="roomDesc"></p></div><button class="outline" onclick="go('map')">← 返回地圖</button></div>
+    <div id="roomContent"></div>
+   </section>
+
+   <section id="page-archive" class="page hidden">
+    <div class="scene-head"><div><div class="scene-code">COLLECTED EVIDENCE</div><h2>已發現線索</h2><p>妳目前找到的資料與紀錄。</p></div></div>
+    <div id="clueList"></div>
+   </section>
+
+   <section id="page-drawer" class="page hidden">
+    <div class="scene-head"><div><div class="scene-code">RESTRICTED FILE / P-000</div><h2>私人抽屜</h2><p>這份紀錄沒有出現在正式收藏清單裡。</p></div></div>
+    <div id="drawerContent"></div>
+   </section>
+
+   <section id="page-ending" class="page hidden">
+    <div class="scene-head"><div><div class="scene-code">FINAL ARCHIVE / COMPLETED</div><h2>最後一份紀錄</h2><p>妳已經完成這次調查。</p></div></div>
+    <div id="endingContent"></div>
+   </section>
+  </main>
+ </div>
+ <footer><span>PEI PRIVATE COLLECTION</span><span>CONFIDENTIAL · PERSONAL ARCHIVE</span><span>CASE 006</span></footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+ <div class="modal">
+  <div class="eyebrow" id="modalEyebrow">ARCHIVE INTERACTION</div>
+  <h3 id="modalTitle">檔案</h3>
+  <div id="modalBody"></div>
+  <div class="modal-actions" id="modalActions"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SAVE_KEY="pei_vault_game_2026";
+let state={
+ clues:[],visited:[],replies:[],drawer:false,ending:false,
+ roomNotes:[],lastPage:"story"
+};
+const clueData={
+ letter:{name:"私人便箋",icon:"✉",text:"便箋背面有一組手寫數字：第一個數字是 1。",detail:"紙張右下角有裴硯珩的簽名縮寫。"},
+ watch:{name:"腕錶保養卡",icon:"⌚",text:"A-04 的保養卡上有一個被圈起來的數字：6。",detail:"卡片背面註記：這件藏品曾經被移出展示櫃，單獨保管。"},
+ photo:{name:"無標題照片",icon:"▣",text:"照片背面有手寫數字：8。",detail:"照片裡是午後的光線與一個模糊的人影，沒有拍攝日期。"},
+ note:{name:"書頁夾層",icon:"▤",text:"書頁裡夾著一張小紙條，上面寫著：『不是所有收藏都需要標價。』",detail:"紙條沒有日期，只有一個很小的字母 P。"},
+ drawer:{name:"私人抽屜檔案",icon:"✧",text:"抽屜裡有一份沒有估值的收藏紀錄。",detail:"這份資料由裴硯珩本人建立。"},
+ message:{name:"裴硯珩的補充訊息",icon:"✉",text:"「妳找到的東西，確實是我留下的。」",detail:"訊息時間：23:46。"}
+};
+function login(){
+ if(document.getElementById("pass").value==="061288"){
+  document.getElementById("login").style.display="none";
+  document.getElementById("game").style.display="block";
+  loadGame();updateUI();showPage(state.lastPage||"story");
+  toast("身份驗證成功。私人收藏室已開啟。");
+ }else document.getElementById("loginError").textContent="授權碼錯誤，請重新輸入。";
+}
+document.getElementById("pass").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+function loadGame(){
+ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)state={...state,...s};}catch(e){}
+}
+function saveGame(){
+ localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+ toast("進度已保存。下次可以接著調查。");
+}
+function updateUI(){
+ const n=state.clues.length;
+ document.getElementById("progressText").textContent=n+" / 6 線索";
+ document.getElementById("progressBar").style.width=(n/6*100)+"%";
+ document.getElementById("inventory").innerHTML=n?state.clues.map(id=>"<span>✧ "+clueData[id].name+"</span><br>").join(""):"尚未取得任何線索。";
+ document.getElementById("drawerNav").disabled=!state.drawer;
+ document.getElementById("endingNav").disabled=!state.ending;
+ document.getElementById("privateTag").textContent=state.drawer?"OPEN":"LOCKED";
+ renderArchive();
+ if(state.drawer)renderDrawer();
+ if(state.ending)renderEnding();
+}
+function addClue(id){
+ if(!state.clues.includes(id)){
+  state.clues.push(id);
+  toast("取得新線索："+clueData[id].name);
+  updateUI();saveGame();
+ }else toast("這份線索已經收錄。");
+}
+function go(page,btn){
+ showPage(page);
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ state.lastPage=page;saveQuiet();
+}
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ const el=document.getElementById("page-"+page);
+ if(el)el.classList.remove("hidden");
+ if(page==="archive")renderArchive();
+ if(page==="drawer")renderDrawer();
+ if(page==="ending")renderEnding();
+}
+function saveQuiet(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}}
+function reply(text,response){
+ state.replies.push(text);
+ const el=document.getElementById("replyResult");
+ el.classList.remove("hidden");
+ el.innerHTML='<div class="from">裴硯珩</div><p>'+response+'</p>';
+ toast("訊息已送出。");
+ saveQuiet();
+}
+function room(id){
+ if(id==="private"&&!state.drawer){toast("私人收藏室尚未開放。先找到三份核心線索。");return}
+ state.visited.push(id);saveQuiet();
+ showPage("room");
+ const info={
+ desk:["ZONE D / DOCUMENT ROOM","私人文書室","空氣裡有淡淡的紙張與木頭氣味。書桌上整齊放著幾份文件。",`
+ <div class="objects">
+  <button class="object" onclick="inspect('letter')"><div class="symbol">✉</div><strong>未寄出的便箋</strong><small>放在桌面右側，紙角有摺痕。</small></button>
+  <button class="object" onclick="inspect('note')"><div class="symbol">▤</div><strong>一本舊書</strong><small>書籤停在某個沒有標題的章節。</small></button>
+ </div>
+ <p class="scene-text">桌面還有一台沒有關閉的平板，畫面停留在收藏品資料庫。</p>
+ <button class="outline" onclick="inspect('tablet')">查看平板畫面</button>`],
+ watch:["ZONE A / WATCH GALLERY","腕錶收藏區","玻璃展示櫃映著柔和的暖光。每只腕錶都有獨立編號，只有 A-04 的標籤被翻了過來。",`
+ <div class="objects">
+  <button class="object" onclick="inspect('watch')"><div class="symbol">⌚</div><strong>A-04 月相腕錶</strong><small>旁邊放著一張保養卡。</small></button>
+  <button class="object" onclick="inspect('watchcase')"><div class="symbol">▣</div><strong>展示櫃標籤</strong><small>標籤背面似乎有字。</small></button>
+ </div>`],
+ art:["ZONE C / ART GALLERY","藝術收藏區","牆面採用深色木飾板。幾幅作品之間留著一面空牆，只有一張小照片被單獨放在桌上。",`
+ <div class="objects">
+  <button class="object" onclick="inspect('photo')"><div class="symbol">▣</div><strong>無標題照片</strong><small>沒有作品編號，也沒有標示來源。</small></button>
+  <button class="object" onclick="inspect('painting')"><div class="symbol">▧</div><strong>《雨後的港口》</strong><small>畫作下方有一張收藏備註。</small></button>
+ </div>`],
+ private:["ZONE P / PRIVATE ROOM","私人收藏室","這個房間比其他區域安靜許多。中央只有一張桌子，桌上放著一個深色木盒。",`
+ <div class="message"><div class="from">SYSTEM NOTICE</div><p>特殊權限已確認。妳現在可以查看私人抽屜的內容。</p></div>
+ <button class="gold" onclick="go('drawer')">開啟私人抽屜 →</button>`]
+ };
+ const d=info[id];
+ document.getElementById("roomCode").textContent=d[0];
+ document.getElementById("roomTitle").textContent=d[1];
+ document.getElementById("roomDesc").textContent=d[2];
+ document.getElementById("roomContent").innerHTML=d[3];
+}
+function inspect(id){
+ const items={
+ letter:["未寄出的便箋","便箋上只有一句話：「第一個位置，從最簡單的數字開始。」背面有一個手寫的 1。", "取得線索：第一個數字是 1。",()=>addClue("letter")],
+ note:["書頁夾層","妳翻到書籤所在的頁面，發現裡面夾著一張小紙條。上面寫著：「不是所有收藏都需要標價。」", "取得一份私人備註。",()=>addClue("note")],
+ tablet:["平板資料庫","資料庫顯示一件收藏品被標記為「暫停公開」。最後修改者：裴硯珩。修改日期：2026 年 12 月 26 日。", "資料庫沒有顯示物品名稱。",()=>toast("已查看資料庫紀錄。")],
+ watch:["A-04 月相腕錶","腕錶旁邊的保養卡被翻到背面。妳發現一個被圈起來的數字：6。", "取得線索：第二個數字是 6。",()=>addClue("watch")],
+ watchcase:["展示櫃標籤","標籤上沒有藏品名稱，只有一行小字：『時間會留下答案。』", "這似乎是某種提示。",()=>{state.roomNotes.push("時間會留下答案");saveQuiet();toast("已記錄提示。")}],
+ photo:["無標題照片","妳將照片翻過來，背面有一個手寫數字：8。旁邊沒有任何其他文字。", "取得線索：第三個數字是 8。",()=>addClue("photo")],
+ painting:["《雨後的港口》","作品下方的備註寫著：「曾有人問過這幅畫值多少錢。裴先生回答：有些東西不需要用價格解釋。」", "這句話和書頁裡的紙條很像。",()=>{state.roomNotes.push("有些東西不需要用價格解釋");saveQuiet();toast("已記錄作品備註。")}]
+ };
+ const d=items[id];
+ if(!d){return}
+ openModal(d[0],d[1],d[2],d[3]);
+}
+function openModal(title,body,foot,action){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalBody").innerHTML="<p>"+body+"</p><div class='clue'><label>調查結果</label><p>"+foot+"</p></div>";
+ document.getElementById("modalActions").innerHTML='<button class="gold" id="modalAction">收錄紀錄</button><button class="outline" onclick="closeModal()">稍後再看</button>';
+ document.getElementById("modalAction").onclick=()=>{action();closeModal()};
+ document.getElementById("modalBg").classList.add("show");
+}
+function closeModal(){document.getElementById("modalBg").classList.remove("show")}
+function renderArchive(){
+ const el=document.getElementById("clueList");
+ if(!state.clues.length){el.innerHTML='<p class="scene-text">目前還沒有收集到線索。可以先去不同房間探索。</p><button class="gold" onclick="go(\'map\')">前往探索 →</button>';return}
+ el.innerHTML=state.clues.map(id=>`<div class="clue"><label>${clueData[id].icon}　${clueData[id].name}</label><p>${clueData[id].text}</p><p class="muted">${clueData[id].detail}</p></div>`).join("");
+}
+function renderDrawer(){
+ const el=document.getElementById("drawerContent");
+ if(!state.drawer){
+  el.innerHTML='<p class="scene-text">私人抽屜尚未解鎖。請先收集三份核心線索。</p>';return
+ }
+ el.innerHTML=`
+ <div class="message"><div class="from">PERSONAL ARCHIVE / P-000</div><p>妳已經找到三個數字。請依照它們出現的順序，輸入抽屜的解鎖碼。</p></div>
+ <div class="clue"><label>提示一</label><p>便箋：第一個數字。</p></div>
+ <div class="clue"><label>提示二</label><p>腕錶保養卡：第二個數字。</p></div>
+ <div class="clue"><label>提示三</label><p>照片背面：第三個數字。</p></div>
+ <div class="input-row"><input id="drawerCode" maxlength="3" inputmode="numeric" placeholder="•••"><button class="gold" onclick="unlockDrawer()">確認密碼</button></div>
+ <div id="drawerError" class="muted" style="font-size:11px"></div>`;
+}
+function unlockDrawer(){
+ const v=document.getElementById("drawerCode").value;
+ if(v==="168"){
+  state.drawer=true;state.clues.includes("drawer")||state.clues.push("drawer");
+  updateUI();saveGame();toast("抽屜已開啟。私人紀錄已解鎖。");
+  renderDrawer();
+  document.getElementById("drawerContent").innerHTML=`
+   <div class="message"><div class="from">PRIVATE ARCHIVE / ORIGINAL RECORD</div><p>抽屜裡沒有珠寶，也沒有腕錶。只有一個薄薄的相框，以及一份手寫紀錄。</p></div>
+   <div style="text-align:center;padding:24px 10px;background:#27231e;border:1px solid var(--line);margin:15px 0">
+    <div style="font-size:45px;color:var(--gold)">▣</div>
+    <div class="eyebrow">UNLISTED COLLECTION / 001</div>
+    <h3 style="font-weight:400;letter-spacing:3px">一張照片</h3>
+    <p class="muted" style="font-size:10px">未估值 · 不公開 · 本人保管</p>
+   </div>
+   <p class="scene-text">相框裡的照片沒有拍攝日期。照片中的人站在午後的光線下，微微偏著頭，像是正準備回應誰的話。</p>
+   <div class="clue"><label>手寫紀錄</label><p>「這件收藏不需要編號，也不需要估值。它不屬於任何公開目錄。」</p></div>
+   <button class="gold" onclick="finalMessage()">查看附加訊息 →</button>`;
+ }else{
+  document.getElementById("drawerError").textContent="密碼不正確。請按照三份線索的順序重新排列。";
+ }
+}
+function finalMessage(){
+ state.ending=true;state.clues.includes("message")||state.clues.push("message");
+ updateUI();saveGame();
+ document.getElementById("drawerContent").innerHTML=`
+ <div class="message"><div class="from">INCOMING MESSAGE / 23:46</div><p>妳看到了？</p><p style="margin-top:8px">那張照片，是我自己留下的。</p><p style="margin-top:8px">我原本想把它放進正式檔案，但後來想了想，還是沒有。</p></div>
+ <p class="scene-text">幾秒後，第二則訊息出現。</p>
+ <div class="message"><div class="from">裴硯珩</div><p>因為那不是一件需要被管理的收藏。</p><p style="margin-top:8px">是我想好好留著的回憶。</p></div>
+ <button class="gold" onclick="go('ending')">繼續閱讀最後紀錄 →</button>`;
+}
+function renderEnding(){
+ const el=document.getElementById("endingContent");
+ if(!state.ending){el.innerHTML='<p class="scene-text">尚未完成調查。</p>';return}
+ el.innerHTML=`
+ <div class="message"><div class="from">裴硯珩　／　私人訊息</div><p>辛苦妳了。</p><p style="margin-top:9px">我知道妳會找到那張照片。妳總是很擅長注意到別人忽略的小地方。</p><p style="margin-top:9px">至於照片裡的人……</p><p style="margin-top:9px">等下次見面，我再親自告訴妳。</p></div>
+ <div class="clue"><label>CASE SUMMARY</label><p>調查完成：失去編號的收藏品已確認。<br>收藏狀態：私人保管。<br>公開估值：不適用。<br>最後修改者：裴硯珩。</p></div>
+ <h3 style="font-weight:400;letter-spacing:2px">妳要怎麼回覆他？</h3>
+ <div class="dialogue">
+ <button onclick="endingReply('原來你還有這麼神祕的一面。')">「原來你還有這麼神祕的一面。」</button>
+ <button onclick="endingReply('那下次見面，你要親自跟我解釋。')">「那下次見面，你要親自跟我解釋。」</button>
+ <button onclick="endingReply('我會替你保密。')">「我會替你保密。」</button>
+ </div>
+ <div id="endingReply" class="message hidden"></div>
+ <p class="muted" style="font-size:10px;margin-top:20px">CASE 006 · COMPLETED</p>`;
+}
+function endingReply(t){
+ const el=document.getElementById("endingReply");el.classList.remove("hidden");
+ const r=t.includes("神祕")?"他回覆：妳現在才發現？":t.includes("解釋")?"他回覆：好。我會記得這個約定。":"他回覆：我知道。這件事交給妳，我很放心。";
+ el.innerHTML="<div class='from'>裴硯珩</div><p>妳：「"+t+"」</p><p style='margin-top:8px'>"+r+"</p>";
+ toast("回覆已送達。");
+}
+function resetAsk(){
+ openModal("重新開始調查？","這會清除目前已收集的線索、解鎖狀態與探索紀錄。確定要重新開始嗎？","目前進度將無法復原。",()=>{
+  localStorage.removeItem(SAVE_KEY);
+  state={clues:[],visited:[],replies:[],drawer:false,ending:false,roomNotes:[],lastPage:"story"};
+  updateUI();showPage("story");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page==="story"));
+  toast("已重新開始。");
+ });
+}
+function toast(msg){
+ const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(window._toast);window._toast=setTimeout(()=>t.classList.remove("show"),2400);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+document.getElementById("modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal()});
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>他的私人資產系統</title>
+<style>
+:root{
+  --bg:#090909;--panel:#111110;--panel2:#171614;--line:rgba(202,171,111,.22);
+  --gold:#c9ad78;--gold2:#ead8b4;--muted:#89847a;--text:#eee9df;
+  --red:#8f2428;--red2:#c34a4d;--serif:"Iowan Old Style","Baskerville","Noto Serif TC","Songti TC",serif;
+  --sans:"Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#282116 0%,#10100f 36%,#090909 75%);color:var(--text);font-family:var(--serif);letter-spacing:.035em}
+button{font:inherit;cursor:pointer}
+.screen{min-height:100svh;display:none;align-items:center;justify-content:center;padding:28px 18px}
+.screen.active{display:flex}
+.wrap{width:min(100%,480px);margin:auto}
+.cover{text-align:center}
+.seal{width:68px;height:68px;border:1px solid var(--gold);border-radius:20px;display:grid;place-items:center;margin:0 auto 34px;color:var(--gold2);font-size:27px;letter-spacing:.08em;box-shadow:0 0 35px #c9ad7812}
+.eyebrow,.en{font:10px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold);line-height:1.8}
+.cover h1{font-size:clamp(28px,7vw,39px);font-weight:400;letter-spacing:.16em;margin:12px 0 5px}
+.cn-name{font-size:18px;letter-spacing:.32em;color:#d8c9ac}
+.cover .asset-label{margin:36px 0 48px;color:#b4a17d;font:11px var(--sans);letter-spacing:.25em;line-height:2.1}
+.outline-btn{border:1px solid #9f875e;border-radius:18px;background:transparent;color:var(--gold2);padding:15px 46px;letter-spacing:.38em;transition:.25s}
+.outline-btn:hover{background:#c9ad7815;border-color:var(--gold2);box-shadow:0 0 25px #c9ad7815}
+.foot{margin-top:68px;color:#6f6a60;font:9px var(--sans);letter-spacing:.22em;line-height:2.2}
+.auth{text-align:center}
+.auth h2,.loading h2{font-weight:400;font-size:25px;letter-spacing:.2em;margin:0 0 8px}
+.auth .sub{font:10px var(--sans);letter-spacing:.22em;color:var(--muted);margin-bottom:30px}
+.dots{display:flex;justify-content:center;gap:13px;margin:25px 0 12px}
+.dot{width:10px;height:10px;border:1px solid #8e7957;border-radius:50%;transition:.2s}
+.dot.filled{background:var(--gold);box-shadow:0 0 10px #c9ad7866}
+.hint{font-size:12px;color:#9b9384;margin:15px 0 25px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:auto}
+.key{height:57px;border:1px solid #ffffff16;border-radius:17px;background:#151513;color:#e6dfd2;font-size:19px;transition:.2s}
+.key:hover{border-color:#b89c6a;background:#1d1b17}
+.key small{display:block;font:8px var(--sans);letter-spacing:.2em;color:#777064;margin-top:2px}
+.key.muted{color:#7c7569}
+.error{min-height:28px;margin:17px 0 0;color:#d77a78;font-size:12px;letter-spacing:.05em}
+.loading{text-align:center}
+.load-track{height:2px;background:#363128;border-radius:8px;overflow:hidden;margin:35px 0 17px}
+.load-fill{height:100%;width:0;background:linear-gradient(90deg,#8f744a,#ead8b4);transition:width .15s}
+.percent{font:11px var(--sans);letter-spacing:.2em;color:var(--gold)}
+.log{height:100px;margin-top:25px;text-align:left;font:10px/2 var(--sans);letter-spacing:.1em;color:#938875;overflow:hidden}
+.log div{opacity:0;animation:appear .35s forwards}
+@keyframes appear{to{opacity:1}}
+#dashboard{display:none;padding:22px 16px 70px;max-width:1080px;margin:auto}
+#dashboard.active{display:block}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 2px 16px;color:#9c927e;font:9px var(--sans);letter-spacing:.18em}
+.topline span:last-child{text-align:right}
+.hero-card,.asset-card,.account-card,.benefit-card{border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,#171613,#0f0f0e);padding:23px;margin-top:15px;box-shadow:0 15px 45px #0005}
+.account-head{display:flex;align-items:center;gap:16px}
+.monogram{width:58px;height:58px;border:1px solid var(--gold);border-radius:18px;display:grid;place-items:center;font-size:26px;color:var(--gold2);flex:none}
+.account-name{font-size:22px;letter-spacing:.12em}
+.tag{display:inline-block;margin-top:7px;padding:5px 10px;border:1px solid #a78d602f;border-radius:12px;color:#bda77f;font:9px var(--sans);letter-spacing:.14em}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;padding-top:17px;border-top:1px solid #ffffff12}
+.meta-label{font:9px var(--sans);color:#777064;letter-spacing:.15em;margin-bottom:6px}
+.meta-value{font-size:12px;color:#ddd2bd;letter-spacing:.08em}
+.hero-card{padding:26px 24px 22px;overflow:hidden;position:relative}
+.hero-card:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #c9ad7817;border-radius:50%;right:-90px;top:-105px;box-shadow:0 0 0 22px #c9ad7808,0 0 0 45px #c9ad7805}
+.total-label{font:10px var(--sans);letter-spacing:.25em;color:#a18b64}
+.total{font-size:clamp(30px,8vw,48px);letter-spacing:.035em;color:#f1e4ca;margin:14px 0 6px;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.total small{font-size:13px;color:#bca77e}
+.total-en{font:9px var(--sans);letter-spacing:.28em;color:#827968}
+.currency{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:24px;padding-top:17px;border-top:1px solid #ffffff12}
+.currency div{min-width:0}
+.currency b{display:block;font:9px var(--sans);letter-spacing:.12em;color:#8e846f;margin-bottom:6px}
+.currency span{font-size:11px;color:#d6cbb8;white-space:nowrap}
+.section-title{margin:34px 3px 5px;font-size:19px;font-weight:400;letter-spacing:.16em}
+.section-title+.en{margin-left:4px;color:#83775f;font-size:8px}
+.asset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.asset-card{margin-top:13px;padding:19px;min-width:0}
+.asset-card h3{font-size:16px;font-weight:400;letter-spacing:.1em;margin:0 0 3px}
+.asset-card .en{font-size:8px;letter-spacing:.18em;color:#8d7c5d}
+.rows{margin-top:17px}
+.rowline{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff0c}
+.rowline:last-child{border-bottom:0}
+.rowline .name{font-size:12px;color:#d7cebf}
+.rowline .desc{font:9px/1.7 var(--sans);color:#777064;margin-top:4px}
+.rowline .amount{font-size:12px;color:#dfcda9;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #a78d6040;padding-top:13px;margin-top:9px;color:#bba77f;font-size:11px}
+.sum b{font-weight:400;color:#e8d8b9}
+.wide{grid-column:1/-1}
+.toggle-line{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:17px}
+.switch{width:48px;height:27px;border-radius:18px;background:#39332b;border:1px solid #66563b;position:relative;transition:.2s;flex:none}
+.switch:after{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;background:#9a8c73;transition:.2s}
+.switch.on{background:#6f292b;border-color:#a64a4d}
+.switch.on:after{left:24px;background:#f0c4b9}
+.hidden-assets{display:none;margin-top:10px;padding:13px;border-radius:15px;background:#211516;border:1px solid #74383a}
+.hidden-assets.show{display:block}
+.benefit-card{margin-top:13px}
+.benefit-card h3{font-size:16px;font-weight:400;margin:0 0 5px}
+.benefit-person{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:17px}
+.benefit-person strong{font-weight:400;color:#e4d4b3}
+.note{font:9px/1.8 var(--sans);color:#777064;margin-top:8px}
+.final-note{margin:42px 5px 0;padding:28px 16px;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:17px;line-height:2;letter-spacing:.1em;color:#e5d4b4}
+.final-note .en{display:block;font-size:8px;margin-bottom:12px}
+.modal-shade{display:none;position:fixed;inset:0;z-index:20;background:rgba(16,0,2,.94);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px}
+.modal-shade.show{display:flex}
+.alert{width:min(100%,410px);border:1px solid #b9474b;border-radius:22px;background:linear-gradient(155deg,#321416,#170b0c);padding:27px 23px;text-align:center;box-shadow:0 0 80px #a21e2855}
+.warn{font:30px var(--sans);color:#e16a6d;margin-bottom:15px}
+.alert .en{color:#ef9a98;font-size:10px;letter-spacing:.18em}
+.alert-line{height:1px;background:linear-gradient(90deg,transparent,#c64c50,transparent);margin:18px 0}
+.alert .small{font:9px/1.8 var(--sans);letter-spacing:.15em;color:#c88786}
+.alert .city{margin:20px 0 12px;font-size:14px;letter-spacing:.2em;color:#f1d7ce}
+.alert .quote{font-size:17px;line-height:1.8;color:#fff0e8;margin:0 0 24px}
+.alert button{border:1px solid #d36a6d;background:#702528;color:#fff0e8;border-radius:17px;padding:12px 35px;letter-spacing:.25em}
+.alert button:hover{background:#92363a}
+.locked{overflow:hidden}
+@media(max-width:650px){
+ .asset-grid{grid-template-columns:1fr}
+ .wide{grid-column:auto}
+ .currency{grid-template-columns:repeat(3,1fr);row-gap:14px}
+ .topline{font-size:8px;letter-spacing:.1em}
+ #dashboard{padding-left:13px;padding-right:13px}
+ .hero-card,.asset-card,.account-card,.benefit-card{padding:19px}
+}
+</style>
+</head>
+<body>
+<section id="cover" class="screen active">
+ <div class="wrap cover">
+  <div class="seal">P</div>
+  <div class="eyebrow">PRIVATE ARCHIVE · EST. 1994</div>
+  <h1>PEI YANHENG</h1>
+  <div class="cn-name">裴硯珩</div>
+  <div class="asset-label">PRIVATE ASSET<br>私人資產</div>
+  <button class="outline-btn" id="enter">進 入</button>
+  <div class="foot">PRIVATE WEALTH · HONG KONG<br>私人資產 · 授權訪問</div>
+ </div>
+</section>
+
+<section id="auth" class="screen">
+ <div class="wrap auth">
+  <div class="eyebrow">IDENTITY VERIFICATION</div>
+  <h2>身份驗證</h2>
+  <div class="sub">AUTHORIZED ACCESS ONLY · 六位數驗證碼</div>
+  <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+  <div class="hint">提示：char 與 user 的身高，依序排列。</div>
+  <div class="keypad" id="keypad">
+   <button class="key" data-n="1">1</button><button class="key" data-n="2">2</button><button class="key" data-n="3">3</button>
+   <button class="key" data-n="4">4</button><button class="key" data-n="5">5</button><button class="key" data-n="6">6</button>
+   <button class="key" data-n="7">7</button><button class="key" data-n="8">8</button><button class="key" data-n="9">9</button>
+   <button class="key muted" data-n="clear">清除</button><button class="key" data-n="0">0</button><button class="key muted" data-n="back">⌫</button>
+  </div>
+  <div class="error" id="error"></div>
+ </div>
+</section>
+
+<section id="loading" class="screen">
+ <div class="wrap loading">
+  <div class="eyebrow">PRIVATE ARCHIVE · ENCRYPTED INDEX</div>
+  <h2>正在開啟私人檔案</h2>
+  <div class="load-track"><div class="load-fill" id="loadFill"></div></div>
+  <div class="percent" id="percent">00%</div>
+  <div class="log" id="log"></div>
+ </div>
+</section>
+
+<main id="dashboard">
+ <div class="topline">
+  <span>SECURE SESSION STANDARD</span>
+  <span>HONG KONG / 臨港市<br><span id="clock"></span></span>
+ </div>
+
+ <section class="account-card">
+  <div class="account-head">
+   <div class="monogram">P</div>
+   <div><div class="account-name">裴硯珩</div><div class="tag">核心控股 · 戰略佈局</div></div>
+  </div>
+  <div class="meta-grid">
+   <div><div class="meta-label">ACCOUNT NO.</div><div class="meta-value">PH–01–8841–0926</div></div>
+   <div><div class="meta-label">ACCESS LEVEL</div><div class="meta-value">全權 · PRINCIPAL</div></div>
+   <div><div class="meta-label">ARCHIVE STATUS</div><div class="meta-value">ENCRYPTED / ACTIVE</div></div>
+   <div><div class="meta-label">RECORD CLASS</div><div class="meta-value">PRIVATE · TIER 01</div></div>
+  </div>
+ </section>
+
+ <section class="hero-card">
+  <div class="total-label">總資產估值 · CONSOLIDATED</div>
+  <div class="total"><small>HKD</small> <span id="total">8,648,200,000</span></div>
+  <div class="total-en">TOTAL NET WORTH · ESTIMATED</div>
+  <div class="currency">
+   <div><b>HKD</b><span>8.648B</span></div><div><b>USD</b><span>1.108B</span></div>
+   <div><b>EUR</b><span>1.021B</span></div><div><b>SGD</b><span>1.487B</span></div>
+   <div><b>CNY</b><span>7.924B</span></div>
+  </div>
+  <div class="note">估值為本故事世界觀內的虛構設定；非即時報價。</div>
+ </section>
+
+ <h2 class="section-title">資產配置明細</h2>
+ <div class="en">PORTFOLIO COMPOSITION · PRIVATE RECORD</div>
+ <div class="asset-grid">
+
+  <section class="asset-card">
+   <h3>核心控股與產業</h3><div class="en">CORE HOLDINGS & INDUSTRIES</div>
+   <div class="rows">
+    <div class="rowline"><div><div class="name">裴氏控股集團</div><div class="desc">核心控股 · 表決權股份</div></div><div class="amount">HKD 2.18B</div></div>
+    <div class="rowline"><div><div class="name">裴氏金融投資</div><div class="desc">資產管理 · 長期配置</div></div><div class="amount">HKD 846M</div></div>
+    <div class="rowline"><div><div class="name">臨港文藝基金</div><div class="desc">文化投資 · 非控股權益</div></div><div class="amount">HKD 126M</div></div>
+    <div class="rowline"><div><div class="name">海外策略投資</div><div class="desc">基礎建設 · 科技 · 物流</div></div><div class="amount">HKD 392M</div></div>
+   </div><div class="sum"><span>合計</span><b>HKD 3.544B</b></div>
+  </section>
+
+  <section class="asset-card">
+   <h3>固定資產 · 不動產</h3><div class="en">REAL ESTATE & PROPERTY</div>
+   <div class="rows">
+    <div class="rowline"><div><div class="name">雲麓公館</div><div class="desc">臨港市 · 私人宅邸</div></div><div class="amount">HKD 186M</div></div>
+    <div class="rowline"><div><div class="name">中環頂層住宅</div><div class="desc">香港 · 自用物業</div></div><div class="amount">HKD 238M</div></div>
+    <div class="rowline"><div><div class="name">半山歷史宅邸</div><div class="desc">香港 · 修復後私人持有</div></div><div class="amount">HKD 164M</div></div>
+    <div class="rowline"><div><div class="name">海外度假物業</div><div class="desc">蘇黎世湖區 · 海岸別墅</div></div><div class="amount">HKD 92M</div></div>
+   </div><div class="sum"><span>合計</span><b>HKD 680M</b></div>
+  </section>
+
+  <section class="asset-card">
+   <h3>現金與專屬賬戶</h3><div class="en">CASH & PRIVATE BANKING</div>
+   <div class="rows">
+    <div class="rowline"><div><div class="name">HSBC Private Bank</div><div class="desc">香港 · 多幣別主賬戶</div></div><div class="amount">HKD 318M</div></div>
+    <div class="rowline"><div><div class="name">UBS Global Wealth</div><div class="desc">瑞士 · 專屬託管</div></div><div class="amount">HKD 204M</div></div>
+    <div class="rowline"><div><div class="name">DBS Treasures</div><div class="desc">新加坡 · 流動資金</div></div><div class="amount">HKD 96M</div></div>
+    <div class="rowline"><div><div class="name">日常專屬賬戶</div><div class="desc">私人支出 · 授權簽帳</div></div><div class="amount">HKD 12M</div></div>
+   </div><div class="sum"><span>合計</span><b>HKD 630M</b></div>
+  </section>
+
+  <section class="asset-card">
+   <h3>股權 · 債權 · 權益</h3><div class="en">EQUITY, DEBT & INTERESTS</div>
+   <div class="rows">
+    <div class="rowline"><div><div class="name">上市公司股權組合</div><div class="desc">藍籌 · 全球指數 · 長期持有</div></div><div class="amount">HKD 1.12B</div></div>
+    <div class="rowline"><div><div class="name">私人信貸與債券</div><div class="desc">投資級債務工具</div></div><div class="amount">HKD 486M</div></div>
+    <div class="rowline"><div><div class="name">合夥與基金權益</div><div class="desc">有限合夥 · 私募基金</div></div><div class="amount">HKD 392M</div></div>
+   </div><div class="sum"><span>合計</span><b>HKD 1.998B</b></div>
+  </section>
+
+  <section class="asset-card">
+   <h3>每月撥付 · 終身</h3><div class="en">LIFETIME PRIVATE ALLOWANCE</div>
+   <div class="rows">
+    <div class="rowline"><div><div class="name">私人生活與行政支出</div><div class="desc">月度固定撥付 · 自動核帳</div></div><div class="amount">HKD 1.8M / 月</div></div>
+    <div class="rowline"><div><div class="name">家庭與緊急預備額</div><div class="desc">獨立授權 · 不併入日常賬戶</div></div><div class="amount">HKD 600K / 月</div></div>
+    <div class="rowline"><div><div class="name">慈善與文化捐助</div><div class="desc">年度額度 · 指定用途</div></div><div class="amount">HKD 12M / 年</div></div>
+   </div><div class="sum"><span>年度固定額度</span><b>HKD 40.8M</b></div>
+  </section>
+
+  <section class="asset-card">
+   <h3>特別指定 · 不折現</h3><div class="en">DESIGNATED ASSETS · NON-LIQUID</div>
+   <div class="rows">
+    <div class="rowline"><div><div class="name">雲麓公館收藏宅邸</div><div class="desc">私人使用 · 不列入出售計畫</div></div><div class="amount">保留</div></div>
+    <div class="rowline"><div><div class="name">私人馬房 · 兩匹馬</div><div class="desc">專業照護 · 長期持有</div></div><div class="amount">保留</div></div>
+    <div class="rowline"><div><div class="name">家族戒指與腕錶</div><div class="desc">家族傳承 · 不折現</div></div><div class="amount">保留</div></div>
+    <div class="rowline"><div><div class="name">鋼筆與私人酒窖</div><div class="desc">個人收藏 · 限定存取</div></div><div class="amount">保留</div></div>
+   </div><div class="sum"><span>合計</span><b>不作貨幣估值</b></div>
+  </section>
+
+  <section class="asset-card">
+   <h3>私人收藏 · 估價</h3><div class="en">PRIVATE COLLECTION & APPRAISAL</div>
+   <div class="rows">
+    <div class="rowline"><div><div class="name">腕錶收藏</div><div class="desc">獨立編號 · 典藏級</div></div><div class="amount">HKD 42M</div></div>
+    <div class="rowline"><div><div class="name">彩色寶石與珠寶</div><div class="desc">私人保管 · 雙重鑑定</div></div><div class="amount">HKD 31M</div></div>
+    <div class="rowline"><div><div class="name">演奏級平台鋼琴</div><div class="desc">手工製作 · 私人琴房</div></div><div class="amount">HKD 8.6M</div></div>
+    <div class="rowline"><div><div class="name">義大利小提琴</div><div class="desc">歷史琴款 · 專業維護</div></div><div class="amount">HKD 16M</div></div>
+   </div><div class="sum"><span>合計</span><b>HKD 97.6M</b></div>
+  </section>
+
+  <section class="asset-card wide">
+   <h3>灰色資產 · 不對外公佈</h3><div class="en">RESTRICTED DISCLOSURE · SEALED</div>
+   <div class="toggle-line"><div><div class="name">啟用受限檔案顯示</div><div class="desc">僅限主權限帳戶 · 本地介面模擬</div></div><button class="switch" id="secretSwitch" aria-label="切換受限資產"></button></div>
+   <div class="hidden-assets" id="secretAssets">
+    <div class="rowline"><div><div class="name">特殊目的投資載體</div><div class="desc">獨立託管 · 不對外揭露</div></div><div class="amount">HKD 214M</div></div>
+    <div class="rowline"><div><div class="name">非公開策略儲備</div><div class="desc">封存紀錄 · 僅供本人檢視</div></div><div class="amount">HKD 86M</div></div>
+    <div class="sum"><span>合計</span><b>HKD 300M</b></div>
+   </div>
+  </section>
+ </div>
+
+ <section class="benefit-card">
+  <h3>順位受益人</h3><div class="en">SUCCESSION & BENEFICIARY RECORD</div>
+  <div class="benefit-person"><div><strong>第一順位 · 沈霽微</strong><div class="note">指定受益人 · 個人專屬信託安排</div></div><span class="tag">PRIMARY</span></div>
+  <div class="rowline"><div><div class="name">生效條件</div><div class="desc">依獨立法律文件及信託條款執行</div></div><div class="amount">SEALED</div></div>
+  <div class="note">本欄為角色設定中的虛構檔案內容，不構成任何法律或財務文件。</div>
+ </section>
+
+ <div class="final-note">
+  <span class="en">A PRIVATE NOTE · FOR YOUR EYES ONLY</span>
+  「資產可以被計算，妳不必。」<br>
+  <span style="font-size:12px;color:#9f9075">—— 裴硯珩</span>
+ </div>
+</main>
+
+<div class="modal-shade" id="modal1">
+ <div class="alert">
+  <div class="warn">△</div>
+  <div class="en">NON-LOCAL LOGIN DETECTED</div>
+  <div class="alert-line"></div>
+  <div class="small">UNUSUAL ACCESS PATTERN ·<br>IMMEDIATE ATTENTION REQUIRED</div>
+  <div class="city">TAOYUAN · 臺灣桃園</div>
+  <p class="quote">「我知道是妳。下次先告訴我。」</p>
+  <button id="ack1">我知道了</button>
+ </div>
+</div>
+<div class="modal-shade" id="modal2">
+ <div class="alert">
+  <div class="warn">✦</div>
+  <div class="en">PRIVATE CHANNEL · 專屬通道</div>
+  <div class="alert-line"></div>
+  <div class="small">ONLY YOU. 淨係你一個</div>
+  <div class="city">PRIVATE ACCESS · 已確認</div>
+  <p class="quote">「其他人沒有這個權限。妳有。」</p>
+  <button id="ack2">我知道了</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$('dashboard').classList.remove('active');$(id).classList.add('active');}
+$('enter').addEventListener('click',()=>show('auth'));
+let pin='';
+const correct='188168';
+function paintDots(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('filled',i<pin.length));}
+function resetPin(message=''){pin='';paintDots();$('error').textContent=message;}
+function verify(){if(pin.length!==6)return;if(pin===correct){resetPin();startLoading();}else{resetPin('「妳連這個都能猜錯？再試一次。」');}}
+$('keypad').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
+ if(n==='clear')pin='';else if(n==='back')pin=pin.slice(0,-1);else if(pin.length<6)pin+=n;
+ paintDots();$('error').textContent='';if(pin.length===6)setTimeout(verify,180);
+});
+function startLoading(){
+ show('loading');
+ const lines=['VERIFYING PRINCIPAL IDENTITY','DECRYPTING PRIVATE INDEX','SYNCING HOLDING STRUCTURE','CHECKING BENEFICIARY RECORD','OPENING RESTRICTED ARCHIVE','ACCESS GRANTED'];
+ let p=0,li=0;
+ const timer=setInterval(()=>{
+  p=Math.min(100,p+2);$('loadFill').style.width=p+'%';$('percent').textContent=String(p).padStart(2,'0')+'%';
+  if(p%16===0&&li<lines.length){const d=document.createElement('div');d.textContent='— '+lines[li++];$('log').appendChild(d);}
+  if(p>=100){clearInterval(timer);setTimeout(()=>{show('dashboard');startClock();startFloat();window.scrollTo(0,0);},450);}
+ },65);
+}
+function startClock(){
+ const update=()=>{$('clock').textContent=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());};
+ update();setInterval(update,1000);
+}
+let base=8648200000;
+function startFloat(){
+ setInterval(()=>{base+=(Math.random()-.48)*180000;$('total').textContent=Math.round(base).toLocaleString('en-US');},500);
+}
+let firstSeen=false,secondSeen=false;
+function showModal(id){document.body.classList.add('locked');$(id).classList.add('show');}
+function closeModal(id){$(id).classList.remove('show');document.body.classList.remove('locked');}
+$('ack1').addEventListener('click',()=>{closeModal('modal1');secondSeen=true;});
+$('ack2').addEventListener('click',()=>closeModal('modal2'));
+$('secretSwitch').addEventListener('click',()=>{
+ const on=$('secretSwitch').classList.toggle('on');$('secretAssets').classList.toggle('show',on);
+});
+let scrollBusy=false;
+window.addEventListener('scroll',()=>{
+ if(!$('dashboard').classList.contains('active')||scrollBusy)return;
+ const y=window.scrollY;
+ if(!firstSeen&&y>780){firstSeen=true;scrollBusy=true;showModal('modal1');}
+ else if(firstSeen&&secondSeen&&!window.__secondShown&&y>1450){window.__secondShown=true;scrollBusy=true;showModal('modal2');}
+});
+$('ack1').addEventListener('click',()=>{scrollBusy=false;});
+$('ack2').addEventListener('click',()=>{scrollBusy=false;});
+</script>
+</body>
+</html>

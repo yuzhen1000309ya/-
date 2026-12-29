@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRIVATE COMMUNICATION TERMINAL</title>
+<style>
+:root{
+ --bg:#090e17;--panel:#111a28;--panel2:#172234;--line:#29374a;
+ --gold:#c6aa78;--gold2:#ead7ad;--white:#e9edf2;--muted:#8190a3;
+ --green:#83b69e;--red:#c77f7f;--blue:#8ca9cc;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,"Noto Sans TC",sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#26344a 0%,#101927 40%,#080d15 78%)}
+.loginbox{width:min(420px,100%);text-align:center;border:1px solid #45536a;background:#0d1521ed;padding:42px 28px;box-shadow:0 25px 90px #0009}
+.eyebrow{font-size:10px;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
+.loginbox h1{font-family:Georgia,serif;font-size:30px;font-weight:400;letter-spacing:2px;margin:18px 0 8px}
+.loginbox p{font-size:12px;color:var(--muted);line-height:1.8}
+input{background:#0b1320;border:1px solid var(--line);color:var(--white);padding:13px;width:100%;border-radius:3px}
+.goldbtn{background:var(--gold);border:0;color:#111722;padding:12px 18px;font-weight:bold;letter-spacing:1px;border-radius:3px}
+.loginbox .goldbtn{width:100%;margin-top:12px}
+.error{color:#df9292;font-size:12px;min-height:20px;margin-top:10px}
+#app{display:none;min-height:100vh}
+.topbar{height:65px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#0c1420;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{width:31px;height:31px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-family:Georgia;font-size:17px}
+.brand strong{font-size:12px;letter-spacing:2px;font-weight:500}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:4px}
+.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px}
+.statusdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px}
+.shell{max-width:1440px;margin:auto;padding:20px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;min-height:calc(100vh - 65px)}
+.sidebar,.mainpanel{background:var(--panel);border:1px solid var(--line);min-width:0}
+.sidehead{padding:20px;border-bottom:1px solid var(--line)}
+.sidehead small,.sectionlabel{font-size:9px;color:var(--gold);letter-spacing:2px}
+.sidehead h2{font-family:Georgia,serif;font-size:21px;font-weight:400;margin:8px 0 0}
+.sideinfo{padding:13px 18px;border-bottom:1px solid var(--line);font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+.contactlist{padding:8px}
+.contact{display:flex;align-items:center;gap:11px;padding:13px 10px;border:1px solid transparent;cursor:pointer;border-radius:3px}
+.contact:hover,.contact.active{background:#1a2738;border-color:#34465d}
+.avatar{width:37px;height:37px;display:grid;place-items:center;background:#29374b;color:var(--gold2);font-family:Georgia;font-size:15px;border-radius:50%;flex-shrink:0}
+.contactname{font-size:12px}
+.contactmeta{font-size:10px;color:var(--muted);margin-top:5px}
+.unread{margin-left:auto;background:var(--gold);color:#111;padding:3px 6px;border-radius:10px;font-size:9px}
+.sidebottom{padding:16px;border-top:1px solid var(--line);margin-top:10px}
+.smallbtn{background:transparent;border:1px solid var(--line);color:#aeb9c8;padding:8px 10px;font-size:10px;border-radius:3px}
+.smallbtn:hover{border-color:var(--gold);color:var(--gold2)}
+.sidebottom button{width:100%;margin:4px 0}
+.mainpanel{display:flex;flex-direction:column;min-height:650px}
+.chathead{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.person{display:flex;gap:12px;align-items:center}
+.person .avatar{width:43px;height:43px}
+.person h2{font-size:14px;font-weight:500;margin:0}
+.person p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.headtools{display:flex;gap:7px;flex-wrap:wrap}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 16px;overflow:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:13px 15px;font-size:10px;white-space:nowrap}
+.tab.active{color:var(--gold2);border-color:var(--gold)}
+.view{display:none;padding:20px;flex:1;min-height:0}
+.view.active{display:block}
+.chatlayout{display:flex;flex-direction:column;height:100%;min-height:530px}
+.searchrow{display:flex;gap:8px;margin-bottom:15px}
+.searchrow input{padding:10px;font-size:11px}
+.messagearea{flex:1;overflow:auto;padding:4px 4px 15px;max-height:470px}
+.daylabel{text-align:center;font-size:9px;color:#718096;letter-spacing:2px;margin:18px 0}
+.msg{display:flex;flex-direction:column;margin:13px 0;max-width:78%}
+.msg.mine{margin-left:auto;align-items:flex-end}
+.msg .sender{font-size:9px;color:var(--muted);margin:0 4px 5px}
+.bubble{background:#202d40;border:1px solid #304158;padding:12px 14px;border-radius:3px;font-size:12px;line-height:1.8;white-space:pre-wrap}
+.msg.mine .bubble{background:#30352f;border-color:#625944}
+.msg time{font-size:9px;color:#718096;margin:5px 4px 0}
+.msg .read{color:var(--gold);margin-left:5px}
+.composer{border-top:1px solid var(--line);padding:14px 0 0;display:flex;gap:8px}
+.composer textarea{flex:1;resize:vertical;min-height:43px;max-height:100px;background:#0b1320;border:1px solid var(--line);color:var(--white);padding:11px;font-size:12px}
+.composer button{align-self:stretch}
+.choicebox{background:#101a29;border:1px solid #39485c;padding:15px;margin-top:12px}
+.choicebox h4{font-size:10px;color:var(--gold);letter-spacing:2px;margin:0 0 12px}
+.choice{display:block;width:100%;text-align:left;background:#182438;border:1px solid #33445c;color:#dce3ed;padding:11px;margin:7px 0;font-size:11px}
+.choice:hover{border-color:var(--gold);background:#243249}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:#152133;border:1px solid var(--line);padding:16px;min-height:110px;cursor:pointer}
+.tile:hover{border-color:var(--gold)}
+.tile .symbol{font-size:20px;color:var(--gold);margin-bottom:12px}
+.tile h3{font-size:12px;font-weight:500;margin:0 0 7px}
+.tile p{font-size:10px;color:var(--muted);line-height:1.6;margin:0}
+.record{border:1px solid var(--line);padding:15px;margin-bottom:10px;background:#131f30}
+.record h3{font-size:12px;font-weight:500;margin:0 0 8px}
+.record p{font-size:11px;color:#aab5c4;line-height:1.8;margin:4px 0}
+.record small{color:var(--gold);font-size:9px;letter-spacing:1px}
+.record button{margin-top:10px}
+.empty{text-align:center;padding:45px 15px;color:var(--muted);font-size:12px;line-height:2}
+.secret{border:1px solid #715d40;background:#201c18;padding:20px}
+.secret h3{color:var(--gold2);font-family:Georgia;font-weight:400}
+.modalbg{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:18px}
+.modalbg.show{display:flex}
+.modal{width:min(510px,100%);max-height:85vh;overflow:auto;background:#111b29;border:1px solid #596477;padding:24px;box-shadow:0 20px 80px #000}
+.modal h2{font-family:Georgia,serif;font-size:21px;font-weight:400;color:var(--gold2);margin:0 0 15px}
+.modal p{font-size:12px;color:#bdc6d3;line-height:1.9;white-space:pre-wrap}
+.modal .close{float:right;background:none;border:0;color:#9aa8b8;font-size:20px}
+.modal input{margin:8px 0}
+.footer{font-size:9px;color:#68788e;text-align:center;padding:12px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#d4bd91;color:#111;padding:10px 18px;font-size:11px;z-index:40;display:none}
+.toast.show{display:block}
+@media(max-width:760px){
+ .shell{grid-template-columns:1fr;padding:10px}
+ .sidebar{order:0}
+ .contactlist{display:flex;overflow-x:auto}
+ .contact{min-width:135px}
+ .sidehead{padding:13px 16px}
+ .sidebottom{display:flex;gap:6px}
+ .sidebottom button{margin:0}
+ .mainpanel{min-height:650px}
+ .topbar{padding:0 13px}
+ .brand strong{font-size:10px}
+ .topright{font-size:9px}
+ .grid2{grid-template-columns:1fr}
+ .msg{max-width:90%}
+ .chathead{padding:14px}
+ .headtools .smallbtn{padding:7px}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+ <div class="loginbox">
+  <div class="eyebrow">PEI PRIVATE NETWORK</div>
+  <h1>COMMUNICATION<br>TERMINAL</h1>
+  <p>裴硯珩・私人通訊終端<br>PRIVATE ACCESS / ENCRYPTED ARCHIVE</p>
+  <div style="height:22px"></div>
+  <input id="pass" type="password" placeholder="輸入系統通行密碼" maxlength="12">
+  <button class="goldbtn" onclick="login()">ENTER TERMINAL</button>
+  <div class="error" id="loginError"></div>
+  <p style="font-size:9px;margin-top:25px">FICTIONAL UNIVERSE · LOCAL GAME DATA ONLY</p>
+ </div>
+</section>
+
+<div id="app">
+ <header class="topbar">
+  <div class="brand">
+   <div class="brandmark">P</div>
+   <div><strong>PRIVATE COMMUNICATION TERMINAL</strong><small>PEI PERSONAL NETWORK · 07</small></div>
+  </div>
+  <div class="topright"><span><i class="statusdot"></i>系統在線</span><span id="clock"></span></div>
+ </header>
+
+ <div class="shell">
+  <aside class="sidebar">
+   <div class="sidehead"><small>MESSENGER DIRECTORY</small><h2>聯絡人</h2></div>
+   <div class="sideinfo"><span>私人通訊錄</span><span id="contactCount">04 CONTACTS</span></div>
+   <div class="contactlist" id="contacts"></div>
+   <div class="sidebottom">
+    <button class="smallbtn" onclick="saveGame()">▣ 手動存檔</button>
+    <button class="smallbtn" onclick="loadGame()">↻ 讀取存檔</button>
+    <button class="smallbtn" onclick="showReset()">重新開始</button>
+   </div>
+  </aside>
+
+  <main class="mainpanel">
+   <div class="chathead">
+    <div class="person">
+     <div class="avatar" id="currentAvatar">裴</div>
+     <div><h2 id="currentName">裴硯珩</h2><p id="currentStatus">私人聯絡人 · 在線</p></div>
+    </div>
+    <div class="headtools">
+     <button class="smallbtn" onclick="markRead()">標記已讀</button>
+     <button class="smallbtn" onclick="openModal('profile')">聯絡人資料</button>
+    </div>
+   </div>
+
+   <nav class="tabs">
+    <button class="tab active" data-tab="chat" onclick="switchTab('chat',this)">訊息對話</button>
+    <button class="tab" data-tab="files" onclick="switchTab('files',this)">附件中心</button>
+    <button class="tab" data-tab="voice" onclick="switchTab('voice',this)">語音紀錄</button>
+    <button class="tab" data-tab="search" onclick="switchTab('search',this)">訊息搜尋</button>
+    <button class="tab" data-tab="secret" onclick="switchTab('secret',this)">加密檔案</button>
+   </nav>
+
+   <section class="view active" id="view-chat">
+    <div class="chatlayout">
+     <div class="searchrow">
+      <input id="chatFilter" placeholder="搜尋目前聊天室的訊息……" oninput="renderMessages()">
+      <button class="smallbtn" onclick="document.getElementById('chatFilter').value='';renderMessages()">清除</button>
+     </div>
+     <div class="messagearea" id="messages"></div>
+     <div id="choices"></div>
+     <div class="composer">
+      <textarea id="replyInput" placeholder="輸入訊息……" rows="1"></textarea>
+      <button class="goldbtn" onclick="sendMessage()">傳送</button>
+     </div>
+    </div>
+   </section>
+
+   <section class="view" id="view-files">
+    <div class="sectionlabel">PRIVATE ATTACHMENTS</div>
+    <h2 style="font-family:Georgia;font-weight:400;font-size:23px">附件中心</h2>
+    <p style="font-size:11px;color:var(--muted)">此處收錄私人通訊中傳送過的虛構文件與影像紀錄。</p>
+    <div class="grid2" id="fileGrid"></div>
+   </section>
+
+   <section class="view" id="view-voice">
+    <div class="sectionlabel">VOICE MESSAGE ARCHIVE</div>
+    <h2 style="font-family:Georgia;font-weight:400;font-size:23px">語音紀錄</h2>
+    <p style="font-size:11px;color:var(--muted)">語音以文字紀錄呈現，不連接麥克風，也不播放真實音訊。</p>
+    <div id="voiceList"></div>
+   </section>
+
+   <section class="view" id="view-search">
+    <div class="sectionlabel">ARCHIVE SEARCH</div>
+    <h2 style="font-family:Georgia;font-weight:400;font-size:23px">訊息搜尋</h2>
+    <div class="searchrow">
+     <input id="globalSearch" placeholder="輸入關鍵字，例如：下雨、晚安、畫展">
+     <button class="goldbtn" onclick="globalSearch()">搜尋</button>
+    </div>
+    <div id="searchResults"><div class="empty">輸入關鍵字，搜尋私人訊息紀錄。</div></div>
+   </section>
+
+   <section class="view" id="view-secret">
+    <div class="sectionlabel">RESTRICTED ACCESS</div>
+    <h2 style="font-family:Georgia;font-weight:400;font-size:23px">加密檔案</h2>
+    <div class="secret">
+     <small style="color:var(--gold)">LEVEL 03 · PRIVATE</small>
+     <h3>未公開的私人對話</h3>
+     <p>部分訊息未被列入一般通訊紀錄。需要再次確認存取權限。</p>
+     <input id="secretPass" type="password" placeholder="輸入二次驗證密碼">
+     <button class="goldbtn" onclick="unlockSecret()">解鎖檔案</button>
+     <div id="secretResult"></div>
+    </div>
+    <div id="secretContent" style="display:none;margin-top:18px"></div>
+   </section>
+  </main>
+ </div>
+ <div class="footer">ALL CHARACTERS / ORGANIZATIONS / RECORDS ARE FICTIONAL · NO EXTERNAL CONNECTION</div>
+</div>
+
+<div class="modalbg" id="modalbg" onclick="if(event.target===this)closeModal()">
+ <div class="modal">
+  <button class="close" onclick="closeModal()">×</button>
+  <div id="modalContent"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const people={
+ pei:{name:"裴硯珩",avatar:"裴",status:"私人聯絡人 · 在線",role:"裴氏集團執行副董事長",desc:"32 歲｜188 cm\n習慣在工作結束後查看私人訊息。\n訊息風格：簡潔、克制，偶爾會有不易察覺的幽默。",unread:0},
+ jiang:{name:"江敘白",avatar:"江",status:"私人聯絡人 · 最近在線",role:"私人法律顧問",desc:"33 歲｜185 cm\n裴硯珩的多年好友。\n訊息風格：冷靜、精準，擅長用一本正經的語氣說笑。",unread:2},
+ gu:{name:"顧念",avatar:"顧",status:"私人聯絡人 · 在線",role:"藝術策展相關工作",desc:"25 歲｜168 cm\n沈霽微的好友。\n訊息風格：活潑、敏銳，喜歡直接分享新鮮事。",unread:1},
+ assistant:{name:"周秘書",avatar:"周",status:"工作聯絡人 · 在線",role:"裴硯珩私人秘書",desc:"裴硯珩的工作聯絡窗口。\n訊息風格：條理清楚、效率優先。",unread:0}
+};
+
+const initial={
+ pei:[
+ {from:"pei",day:"12月28日 · 星期一",time:"20:16",text:"今天的展覽結束了？"},
+ {from:"me",time:"20:18",text:"剛剛才離開。顧念還在跟策展團隊聊天。"},
+ {from:"pei",time:"20:19",text:"外面在下雨。妳帶傘了嗎？"},
+ {from:"me",time:"20:20",text:"有帶，不過雨比想像中大。"},
+ {from:"pei",time:"20:21",text:"把位置告訴我。附近的路況不太好，我讓司機過去。"},
+ {from:"me",time:"20:23",text:"不用啦，我可以自己回去。"},
+ {from:"pei",time:"20:24",text:"我知道妳可以。只是今晚不必什麼事都自己處理。"},
+ {from:"me",time:"20:26",text:"……你是不是剛好也還沒回家？"},
+ {from:"pei",time:"20:27",text:"嗯。"},
+ {from:"pei",time:"20:27",text:"而且，我想見妳。"}
+ ],
+ jiang:[
+ {from:"jiang",day:"12月27日 · 星期日",time:"16:03",text:"裴硯珩今天推掉了晚上的兩個會議。"},
+ {from:"me",time:"16:04",text:"這跟我有關係嗎？"},
+ {from:"jiang",time:"16:05",text:"我沒有說有。"},
+ {from:"jiang",time:"16:05",text:"但他剛剛問我，週末送禮物有沒有什麼需要注意的。"},
+ {from:"me",time:"16:06",text:"……"},
+ {from:"jiang",time:"16:07",text:"放心，我沒有提供任何不可靠的建議。"}
+ ],
+ gu:[
+ {from:"gu",day:"12月28日 · 星期一",time:"18:42",text:"霽微！！！我剛剛看到一件超漂亮的展品。"},
+ {from:"me",time:"18:43",text:"妳先冷靜。"},
+ {from:"gu",time:"18:43",text:"我很冷靜。照片已經傳過去了。"},
+ {from:"gu",time:"18:44",text:"另外，妳今天是不是又跟裴先生見面？"},
+ {from:"me",time:"18:45",text:"妳怎麼知道？"},
+ {from:"gu",time:"18:45",text:"女人的直覺。還有他剛剛問我妳喜歡什麼花。"}
+ ],
+ assistant:[
+ {from:"assistant",day:"12月29日 · 星期二",time:"09:10",text:"裴先生今日下午的會議已調整完成。"},
+ {from:"assistant",time:"09:11",text:"另有一份私人文件需要您確認是否保留於通訊附件。"},
+ {from:"me",time:"09:13",text:"先放著，我晚點查看。"},
+ {from:"assistant",time:"09:13",text:"好的，已為您保留。"}
+ ]
+};
+
+let chats=JSON.parse(JSON.stringify(initial));
+let current="pei";
+let secretUnlocked=false;
+let branchStage=0;
+let readState={pei:true,jiang:false,gu:false,assistant:true};
+let customFiles=[
+ {icon:"▧",title:"冬季展覽・現場照片",type:"影像紀錄",date:"12月28日",detail:"沈霽微傳送的展覽現場照片。照片裡有一面暖白色的展牆，燈光落在作品邊緣，展廳裡的人群已經散去大半。"},
+ {icon:"▤",title:"私人行程確認",type:"行程文件",date:"12月27日",detail:"19:30 私人晚間安排\n20:00 預留時間\n備註：不安排工作會議。"},
+ {icon:"◇",title:"雲麓公館・物品清單",type:"私人備忘",date:"12月26日",detail:"茶葉、書籍、花瓶。\n備註：有一份禮物尚未包裝完成。"},
+ {icon:"▧",title:"未命名影像",type:"加密附件",date:"12月25日",detail:"一張拍攝於夜晚的城市窗景。照片背面有一行手寫字：『下次一起看。』"}
+];
+let voiceRecords=[
+ {who:"裴硯珩",date:"12月28日 21:06",length:"00:08",text:"到了家告訴我。今晚路滑，走路慢一點。"},
+ {who:"沈霽微",date:"12月28日 21:09",length:"00:05",text:"知道了。你也不要工作到太晚。"},
+ {who:"裴硯珩",date:"12月28日 21:11",length:"00:12",text:"好。還有，剛才有句話沒來得及說。今天見到妳，我很高興。"},
+ {who:"裴硯珩",date:"12月26日 23:18",length:"00:06",text:"晚安，霽微。"}
+];
+
+function login(){
+ if(document.getElementById("pass").value==="0927"){
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  renderAll();toast("私人通訊終端已開啟");
+ }else document.getElementById("loginError").textContent="密碼不正確，請重新輸入。";
+}
+document.getElementById("pass").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+function renderContacts(){
+ const el=document.getElementById("contacts");el.innerHTML="";
+ Object.keys(people).forEach(id=>{
+  let p=people[id],d=document.createElement("div");
+  d.className="contact"+(current===id?" active":"");
+  d.innerHTML=`<div class="avatar">${p.avatar}</div><div><div class="contactname">${p.name}</div><div class="contactmeta">${p.status}</div></div>${p.unread?`<span class="unread">${p.unread}</span>`:""}`;
+  d.onclick=()=>selectContact(id);el.appendChild(d);
+ });
+ document.getElementById("contactCount").textContent=Object.keys(people).length+" CONTACTS";
+}
+function selectContact(id){
+ current=id;branchStage=0;
+ document.getElementById("currentAvatar").textContent=people[id].avatar;
+ document.getElementById("currentName").textContent=people[id].name;
+ document.getElementById("currentStatus").textContent=people[id].status;
+ document.getElementById("chatFilter").value="";
+ renderAll();switchTab("chat",document.querySelector('[data-tab="chat"]'));
+}
+function renderMessages(){
+ let area=document.getElementById("messages"),filter=document.getElementById("chatFilter").value.trim().toLowerCase();
+ area.innerHTML="";
+ let arr=chats[current]||[];
+ let lastDay="";
+ arr.forEach((m,i)=>{
+  if(m.day&&m.day!==lastDay){let day=document.createElement("div");day.className="daylabel";day.textContent=m.day;area.appendChild(day);lastDay=m.day}
+  if(filter&&!m.text.toLowerCase().includes(filter))return;
+  let div=document.createElement("div");div.className="msg "+(m.from==="me"?"mine":"");
+  let sender=m.from==="me"?"沈霽微":people[m.from]?.name||"系統";
+  div.innerHTML=`<div class="sender">${sender}</div><div class="bubble"></div><time>${m.time||""}${m.from==="me"?'<span class="read">✓ 已送達</span>':""}</time>`;
+  div.querySelector(".bubble").textContent=m.text;area.appendChild(div);
+ });
+ area.scrollTop=area.scrollHeight;
+ renderChoices();
+}
+function renderChoices(){
+ let box=document.getElementById("choices");box.innerHTML="";
+ if(current!=="pei"||branchStage!==0)return;
+ let wrap=document.createElement("div");wrap.className="choicebox";
+ wrap.innerHTML="<h4>▸ 對話回覆選擇 · CHOOSE YOUR RESPONSE</h4>";
+ [
+ ["好，那你來接我。","同意讓他來接妳。"],
+ ["我想自己回去，但到家會告訴你。","保持自己的安排，也讓他放心。"],
+ ["你想見我？那你要親自跟我說。","把話題交回給他。"]
+ ].forEach((c,i)=>{
+  let b=document.createElement("button");b.className="choice";b.textContent=c[0]+"　›";
+  b.onclick=()=>chooseReply(i);wrap.appendChild(b);
+ });
+ box.appendChild(wrap);
+}
+function chooseReply(i){
+ let arr=chats.pei;
+ let replies=[
+  ["好。把位置傳給我。","我大概二十分鐘後到。外面冷，先找個室內的地方等。","還有，別站在風口。"],
+  ["好，我尊重妳的安排。","到家後給我一個訊息就好。","我會等。"],
+  ["我以為已經說得夠清楚了。","但如果妳想再聽一次——","霽微，我想見妳。"]
+ ];
+ let my=["好，那你來接我。","我想自己回去，但到家會告訴你。","你想見我？那你要親自跟我說。"];
+ arr.push({from:"me",time:"20:29",text:my[i]});
+ replies[i].forEach((t,j)=>arr.push({from:"pei",time:["20:30","20:31","20:32"][j],text:t}));
+ branchStage=1;
+ renderMessages();saveSilent();
+}
+function sendMessage(){
+ let input=document.getElementById("replyInput"),v=input.value.trim();if(!v)return;
+ chats[current].push({from:"me",time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}),text:v});
+ input.value="";renderMessages();saveSilent();
+ if(current==="pei"){
+  setTimeout(()=>{
+   chats.pei.push({from:"pei",time:"剛剛",text:"看到了。等我忙完這一段，就回妳。"});
+   if(current==="pei")renderMessages();saveSilent();
+  },700);
+ }
+}
+document.getElementById("replyInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+function switchTab(tab,btn){
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+ document.getElementById("view-"+tab).classList.add("active");
+ document.querySelectorAll(".tab").forEach(v=>v.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ if(tab==="files")renderFiles();
+ if(tab==="voice")renderVoice();
+}
+function renderFiles(){
+ let grid=document.getElementById("fileGrid");grid.innerHTML="";
+ customFiles.forEach((f,i)=>{
+  let d=document.createElement("div");d.className="tile";
+  d.innerHTML=`<div class="symbol">${f.icon}</div><h3>${f.title}</h3><p>${f.type} · ${f.date}</p>`;
+  d.onclick=()=>showFile(i);grid.appendChild(d);
+ });
+}
+function showFile(i){
+ let f=customFiles[i];
+ document.getElementById("modalContent").innerHTML=`<div class="eyebrow">${f.type} / ${f.date}</div><h2>${f.title}</h2><p>${f.detail}</p><button class="smallbtn" onclick="closeModal()">關閉附件</button>`;
+ document.getElementById("modalbg").classList.add("show");
+}
+function renderVoice(){
+ let el=document.getElementById("voiceList");el.innerHTML="";
+ voiceRecords.forEach((v,i)=>{
+  let d=document.createElement("div");d.className="record";
+  d.innerHTML=`<small>VOICE RECORD · ${v.length}</small><h3>${v.who}　<small>${v.date}</small></h3><p>${v.text}</p><button class="smallbtn" onclick="voiceDetail(${i})">查看完整紀錄</button>`;
+  el.appendChild(d);
+ });
+}
+function voiceDetail(i){
+ let v=voiceRecords[i];
+ document.getElementById("modalContent").innerHTML=`<div class="eyebrow">VOICE MESSAGE TRANSCRIPT</div><h2>${v.who}</h2><p>${v.date} · ${v.length}\n\n「${v.text}」</p><p style="color:var(--muted)">此為虛構語音的文字轉錄，沒有實際音訊檔案。</p>`;
+ document.getElementById("modalbg").classList.add("show");
+}
+function globalSearch(){
+ let q=document.getElementById("globalSearch").value.trim().toLowerCase(),el=document.getElementById("searchResults");el.innerHTML="";
+ if(!q){el.innerHTML='<div class="empty">請先輸入搜尋關鍵字。</div>';return}
+ let count=0;
+ Object.keys(chats).forEach(id=>chats[id].forEach(m=>{
+  if(m.text.toLowerCase().includes(q)){
+   count++;let d=document.createElement("div");d.className="record";
+   let who=m.from==="me"?"沈霽微":people[m.from]?.name||"系統";
+   d.innerHTML=`<small>${people[id].name} · ${m.time||""}</small><h3>${who}</h3><p></p><button class="smallbtn">前往聊天室</button>`;
+   d.querySelector("p").textContent=m.text;
+   d.querySelector("button").onclick=()=>selectContact(id);
+   el.appendChild(d);
+  }
+ }));
+ if(!count)el.innerHTML='<div class="empty">沒有找到符合條件的訊息。<br>試試其他關鍵字。</div>';
+}
+function unlockSecret(){
+ let input=document.getElementById("secretPass");
+ if(input.value!=="0927"){document.getElementById("secretResult").textContent="驗證失敗。";return}
+ secretUnlocked=true;
+ document.getElementById("secretResult").textContent="權限確認。私人檔案已解鎖。";
+ let box=document.getElementById("secretContent");box.style.display="block";
+ box.innerHTML=`<div class="record"><small>PRIVATE MESSAGE · 12月28日 23:47</small><h3>裴硯珩 → 沈霽微</h3><p>有一件事，我一直想找時間告訴妳。</p><p>今天回家的路上，我經過那家妳說過很喜歡的花店。原本只是想看看，最後卻在那裡停了很久。</p><p>我發現自己開始記住很多以前不會特別留意的事情。某個街角的燈光、妳提過的書、妳喜歡的花，還有妳說話時偶爾會停頓的習慣。</p><p>這些事情沒有什麼特別的理由。</p><p>只是因為是妳，所以我記得。</p></div>
+ <div class="record"><small>UNSENT DRAFT · 12月29日 00:12</small><h3>未傳送草稿</h3><p>「晚安。其實還想再跟妳說幾句話，但怕妳太晚休息。明天見面時再說吧。」</p><button class="smallbtn" onclick="sendSecret()">將草稿送入聊天室</button></div>
+ <div class="record"><small>PRIVATE NOTE</small><h3>私人備註</h3><p>她不喜歡太過刻意的安排。下次見面，記得把選擇留給她。</p></div>`;
+ toast("加密檔案已解鎖");
+}
+function sendSecret(){
+ chats.pei.push({from:"pei",time:"00:12",text:"晚安。其實還想再跟妳說幾句話，但怕妳太晚休息。明天見面時再說吧。"});
+ selectContact("pei");toast("草稿已送入聊天室");
+}
+function markRead(){people[current].unread=0;readState[current]=true;renderContacts();toast("已標記為已讀")}
+function openModal(type){
+ if(type==="profile"){
+  let p=people[current];
+  document.getElementById("modalContent").innerHTML=`<div class="eyebrow">CONTACT PROFILE</div><h2>${p.name}</h2><p>${p.role}</p><p>${p.desc}</p><p style="color:var(--gold)">PRIVATE CONTACT · FICTIONAL DATA</p>`;
+  document.getElementById("modalbg").classList.add("show");
+ }
+}
+function closeModal(){document.getElementById("modalbg").classList.remove("show")}
+function showReset(){
+ document.getElementById("modalContent").innerHTML=`<div class="eyebrow">SYSTEM RESET</div><h2>重新開始？</h2><p>重新開始會清除目前瀏覽器中的遊戲存檔，並恢復初始訊息。確定要繼續嗎？</p><button class="goldbtn" onclick="resetGame()">確認重新開始</button> <button class="smallbtn" onclick="closeModal()">取消</button>`;
+ document.getElementById("modalbg").classList.add("show");
+}
+const SAVEKEY="misty_heart_terminal_0927";
+function saveSilent(){
+ try{localStorage.setItem(SAVEKEY,JSON.stringify({chats,customFiles,voiceRecords,branchStage,readState}))}catch(e){}
+}
+function saveGame(){saveSilent();toast("存檔完成！")}
+function loadGame(){
+ try{
+  let s=JSON.parse(localStorage.getItem(SAVEKEY));
+  if(!s){toast("目前沒有可讀取的存檔");return}
+  chats=s.chats||chats;customFiles=s.customFiles||customFiles;voiceRecords=s.voiceRecords||voiceRecords;
+  branchStage=s.branchStage||0;readState=s.readState||readState;
+  renderAll();toast("已讀取最近一次存檔");
+ }catch(e){toast("存檔讀取失敗")}
+}
+function resetGame(){
+ localStorage.removeItem(SAVEKEY);
+ chats=JSON.parse(JSON.stringify(initial));customFiles=[
+ {icon:"▧",title:"冬季展覽・現場照片",type:"影像紀錄",date:"12月28日",detail:"沈霽微傳送的展覽現場照片。"},
+ {icon:"▤",title:"私人行程確認",type:"行程文件",date:"12月27日",detail:"19:30 私人晚間安排\n20:00 預留時間\n備註：不安排工作會議。"},
+ {icon:"◇",title:"雲麓公館・物品清單",type:"私人備忘",date:"12月26日",detail:"茶葉、書籍、花瓶。\n備註：有一份禮物尚未包裝完成。"},
+ {icon:"▧",title:"未命名影像",type:"加密附件",date:"12月25日",detail:"一張拍攝於夜晚的城市窗景。"}
+ ];
+ branchStage=0;secretUnlocked=false;closeModal();selectContact("pei");toast("已恢復初始狀態");
+}
+function renderAll(){renderContacts();renderMessages();renderFiles();renderVoice()}
+function toast(msg){
+ let t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+ setTimeout(()=>t.classList.remove("show"),1900);
+}
+function updateClock(){
+ let d=new Date();document.getElementById("clock").textContent=d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"});
+}
+setInterval(updateClock,1000);updateClock();
+</script>
+</body>
+</html>

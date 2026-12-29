@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雲麓公館｜智慧宅邸系統</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11120f;color:#eee9df;font-family:Georgia,"Noto Serif TC",serif}
+button{cursor:pointer;font:inherit}
+.page{display:none;min-height:100vh;padding:30px 22px 55px}
+.page.active{display:block}
+.wrap{max-width:850px;margin:auto}
+.eyebrow{font:10px Arial;letter-spacing:4px;color:#b49a6b}
+h1{font-size:clamp(34px,8vw,62px);font-weight:400;letter-spacing:5px;margin:18px 0}
+h2{font-weight:400;letter-spacing:2px}
+p{color:#aaa69c;line-height:1.9}
+.line{height:1px;background:#514735;margin:25px 0}
+.btn{background:#b49a6b;color:#171611;border:0;padding:14px 25px;letter-spacing:2px}
+.btn:hover{background:#d2bb8d}
+.ghost{background:transparent;color:#c8b58d;border:1px solid #756448;padding:12px 18px}
+.hero{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+.panel{background:#1b1c18;border:1px solid #39372e;padding:22px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.room{background:#20211c;border:1px solid #444033;padding:18px;min-height:125px}
+.room small,.muted{color:#918d80;font-size:11px;letter-spacing:1px}
+.room h3{font-weight:400;margin:13px 0 5px}
+.status{color:#b8a477;font-size:11px}
+input{background:#191a16;color:#eee;border:1px solid #62563f;padding:14px;width:100%;margin:12px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.control{padding:16px 0;border-bottom:1px solid #39372e}
+input[type=range]{accent-color:#b49a6b;padding:0}
+.notice{color:#c5a978;font-size:12px;line-height:1.8}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#b49a6b;color:#171611;padding:12px 20px;display:none;z-index:5}
+</style>
+</head>
+<body>
+
+<section id="cover" class="page active">
+<div class="wrap hero">
+<div class="eyebrow">PEI GROUP · RESIDENTIAL TECHNOLOGY</div>
+<h1>雲麓公館</h1>
+<div class="eyebrow">PRIVATE RESIDENCE / SMART HOME SYSTEM</div>
+<div class="line"></div>
+<p>私人宅邸智慧管理平台。<br>環境控制、空間管理、訪客權限與生活紀錄。</p>
+<p class="muted">RESIDENTIAL ADDRESS · LIN GANG CITY</p>
+<button class="btn" onclick="show('login')">進入宅邸系統　↗</button>
+</div>
+</section>
+
+<section id="login" class="page">
+<div class="wrap hero">
+<div class="eyebrow">IDENTITY VERIFICATION</div>
+<h1>權限驗證</h1>
+<p>請輸入雲麓公館獨立通行碼。</p>
+<input id="pin" type="password" inputmode="numeric" placeholder="ACCESS CODE">
+<button class="btn" onclick="login()">確認身分</button>
+<p id="error" class="notice"></p>
+</div>
+</section>
+
+<section id="home" class="page">
+<div class="wrap">
+<div class="eyebrow">YUNLU RESIDENCE · CONTROL CENTER</div>
+<div class="row">
+<h1>宅邸總覽</h1>
+<span class="status">● SYSTEM ONLINE</span>
+</div>
+<p>戶主：裴硯珩　／　授權訪客：沈霽微</p>
+<div class="line"></div>
+<div class="grid">
+<div class="room"><small>01 / LIVING</small><h3>客廳</h3><span class="status">環境正常</span></div>
+<div class="room"><small>02 / MASTER</small><h3>主臥室</h3><span class="status">私人模式</span></div>
+<div class="room"><small>03 / STUDY</small><h3>私人書房</h3><span class="status">工作模式</span></div>
+<div class="room"><small>04 / WARDROBE</small><h3>衣帽間</h3><span class="status">待命</span></div>
+<div class="room"><small>05 / DINING</small><h3>餐廳</h3><span class="status">環境正常</span></div>
+<div class="room"><small>06 / TERRACE</small><h3>觀景露臺</h3><span class="status">環境正常</span></div>
+</div>
+
+<div class="panel">
+<div class="eyebrow">ENVIRONMENT SETTINGS</div>
+<h2>環境控制</h2>
+<div class="control">
+<div class="row"><span>室內溫度</span><b id="temp">23°C</b></div>
+<input type="range" min="18" max="30" value="23" oninput="document.getElementById('temp').textContent=this.value+'°C'">
+</div>
+<div class="control">
+<div class="row"><span>室內燈光亮度</span><b id="light">65%</b></div>
+<input type="range" min="0" max="100" value="65" oninput="document.getElementById('light').textContent=this.value+'%'">
+</div>
+<div class="control">
+<div class="row"><span>窗簾開合</span><b id="curtain">70%</b></div>
+<input type="range" min="0" max="100" value="70" oninput="document.getElementById('curtain').textContent=this.value+'%'">
+</div>
+</div>
+
+<div class="panel">
+<div class="eyebrow">RESIDENCE MODES</div>
+<h2>情境模式</h2>
+<div class="grid">
+<button class="ghost" onclick="mode('會客模式')">會客模式</button>
+<button class="ghost" onclick="mode('夜間模式')">夜間模式</button>
+<button class="ghost" onclick="mode('閱讀模式')">閱讀模式</button>
+<button class="ghost" onclick="mode('離家模式')">離家模式</button>
+</div>
+<p id="modeText" class="notice">目前情境：日常模式</p>
+</div>
+
+<div class="panel">
+<div class="eyebrow">GUEST ACCESS</div>
+<h2>訪客權限</h2>
+<div class="row"><span>沈霽微</span><span class="status">FULL GUEST ACCESS</span></div>
+<div class="line"></div>
+<div class="row"><span>江敘白</span><span class="status">LIMITED ACCESS</span></div>
+<p class="muted">以上均為故事世界觀中的虛構設定。</p>
+</div>
+
+<div class="panel">
+<div class="eyebrow">PRIVATE RECORD / P.Y.H.</div>
+<h2>宅邸備註</h2>
+<p>書房的燈光色溫維持在暖白色。<br>
+主臥室窗簾設定為日出後緩慢開啟。<br>
+客房用品需定期確認，尤其是沈小姐可能使用的那一間。</p>
+<p class="notice">最近一次備註更新：星期五 22:40</p>
+</div>
+
+<div class="panel">
+<div class="eyebrow">RESTRICTED / LEVEL 01</div>
+<h2>隱藏紀錄</h2>
+<p>有一筆私人備註尚未公開。</p>
+<button class="ghost" onclick="reveal()">查看最高權限紀錄</button>
+<p id="secret" style="display:none;color:#d3bd91">
+沈小姐的專屬房間不需要重新安排。<br>
+她什麼時候想來，都可以。<br><br>
+另外，客廳那盞落地燈請保留暖黃色。<br>
+她說過，那樣比較有家的感覺。<br><br>
+— 裴硯珩
+</p>
+</div>
+<button class="ghost" onclick="logout()">登出系統</button>
+<p class="muted">PEI GROUP · PRIVATE RESIDENCE DIVISION</p>
+</div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+function show(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function login(){
+if(document.getElementById('pin').value==='122688'){
+show('home');
+document.getElementById('error').textContent='';
+}else{
+document.getElementById('error').textContent='通行碼錯誤，請重新輸入。';
+}
+}
+function mode(name){
+document.getElementById('modeText').textContent='目前情境：'+name;
+toast('已切換至'+name);
+}
+function reveal(){
+document.getElementById('secret').style.display='block';
+}
+function logout(){
+document.getElementById('pin').value='';
+document.getElementById('secret').style.display='none';
+show('cover');
+}
+function toast(message){
+let t=document.getElementById('toast');
+t.textContent=message;
+t.style.display='block';
+setTimeout(()=>t.style.display='none',1800);
+}
+</script>
+</body>
+</html>

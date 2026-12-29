@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09121d">
+<title>裴氏私人飛行管理系統</title>
+
+<style>
+:root {
+  --bg: #09121d;
+  --panel: #142333;
+  --panel2: #192c3d;
+  --line: #3b5061;
+  --silver: #d0d9df;
+  --muted: #91a1ae;
+  --gold: #c5ad7c;
+  --blue: #789bb5;
+  --red: #b66c70;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 80% 0%, #20384c 0%, transparent 48%),
+    linear-gradient(145deg, #09121d, #070d15);
+  color: #e5ebef;
+  font-family: Georgia, "Noto Serif TC", "Songti TC", serif;
+  letter-spacing: .04em;
+  min-height: 100vh;
+}
+
+button, input { font: inherit; }
+
+button { cursor: pointer; }
+
+.wrap {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px 18px 60px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0 18px;
+  color: var(--muted);
+  font: 10px Arial, sans-serif;
+  letter-spacing: .2em;
+}
+
+.brand { color: var(--silver); font-size: 12px; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.hero {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 760px;
+  margin: auto;
+}
+
+.eyebrow {
+  color: var(--gold);
+  font: 10px Arial, sans-serif;
+  letter-spacing: .32em;
+}
+
+.hero h1 {
+  font-size: clamp(34px, 7vw, 66px);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 18px 0;
+}
+
+.hero p {
+  color: #aab8c3;
+  line-height: 2;
+  font-size: 14px;
+  max-width: 520px;
+}
+
+.rule {
+  width: 76px;
+  height: 1px;
+  background: var(--gold);
+  margin: 24px 0;
+}
+
+.btn {
+  border: 1px solid #8e9eaa;
+  background: transparent;
+  color: #e5ebef;
+  padding: 13px 20px;
+  letter-spacing: .16em;
+  font-size: 11px;
+  margin-top: 18px;
+}
+
+.btn:hover {
+  background: #d0dce515;
+  border-color: var(--gold);
+}
+
+.auth {
+  max-width: 390px;
+  margin: 14vh auto;
+  text-align: center;
+}
+
+.auth h2 {
+  font-size: 27px;
+  font-weight: 400;
+}
+
+.auth input {
+  background: #0b1722;
+  border: 1px solid var(--line);
+  padding: 15px;
+  color: white;
+  text-align: center;
+  letter-spacing: .5em;
+  width: 100%;
+  margin-top: 20px;
+  outline: none;
+}
+
+.hint {
+  color: var(--muted);
+  font: 10px Arial, sans-serif;
+  margin-top: 14px;
+  letter-spacing: .12em;
+}
+
+.error {
+  color: #d58b8e;
+  min-height: 20px;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.dashhead {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: end;
+  margin: 42px 0 28px;
+}
+
+.dashhead h2 {
+  font-size: clamp(26px, 5vw, 42px);
+  font-weight: 400;
+  margin: 8px 0;
+}
+
+.status {
+  border: 1px solid #4a6579;
+  color: #9bb7c9;
+  padding: 9px 12px;
+  font: 9px Arial, sans-serif;
+  letter-spacing: .16em;
+  white-space: nowrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.card {
+  background: linear-gradient(145deg, #172838, #0e1a27);
+  border: 1px solid #2d4354;
+  padding: 20px;
+  min-height: 145px;
+}
+
+.card small {
+  color: var(--gold);
+  font: 9px Arial, sans-serif;
+  letter-spacing: .2em;
+}
+
+.card h3 {
+  font-size: 18px;
+  font-weight: 400;
+  margin: 14px 0 8px;
+}
+
+.card p {
+  font-size: 12px;
+  color: #9eafbc;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.section { margin-top: 36px; }
+
+.section h3 {
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--silver);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.table td {
+  padding: 13px 8px;
+  border-bottom: 1px solid #283a49;
+  color: #b7c3cc;
+}
+
+.table td:last-child {
+  text-align: right;
+  color: var(--gold);
+}
+
+.route {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid #293b4a;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  margin-top: 6px;
+  flex: none;
+}
+
+.route b {
+  font-weight: 400;
+  color: #e0e7eb;
+}
+
+.route span {
+  display: block;
+  color: var(--muted);
+  font: 10px Arial, sans-serif;
+  margin-top: 6px;
+  letter-spacing: .1em;
+}
+
+.note {
+  background: #101e2b;
+  border-left: 2px solid var(--gold);
+  padding: 18px 20px;
+  color: #bdc8d0;
+  font-size: 13px;
+  line-height: 2;
+  margin-top: 20px;
+}
+
+.footer {
+  border-top: 1px solid var(--line);
+  margin-top: 42px;
+  padding-top: 16px;
+  color: #657887;
+  font: 9px Arial, sans-serif;
+  letter-spacing: .16em;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media(max-width:700px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .dashhead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media(max-width:440px) {
+  .grid { grid-template-columns: 1fr; }
+  .footer { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<div class="top">
+  <div class="brand">PEI GROUP · PRIVATE AVIATION</div>
+  <div>SECURE NETWORK / 02</div>
+</div>
+
+<!-- 封面 -->
+<section id="cover" class="screen active">
+  <div class="hero">
+    <div class="eyebrow">PEI GROUP · EXECUTIVE SERVICES</div>
+
+    <h1>私人飛行<br>管理系統</h1>
+
+    <div class="rule"></div>
+
+    <p>
+      PRIVATE FLIGHT OPERATIONS<br>
+      僅供授權使用者查閱的私人航線、機隊與貴賓行程管理平台。
+      所有航班資訊均為《霧色心動》故事設定。
+    </p>
+
+    <button class="btn" onclick="show('auth')">
+      進入系統　↗
+    </button>
+  </div>
+</section>
+
+<!-- 登入 -->
+<section id="auth" class="screen">
+  <div class="auth">
+    <div class="eyebrow">IDENTITY VERIFICATION</div>
+    <h2>授權驗證</h2>
+
+    <p style="color:var(--muted);font-size:12px;line-height:1.8">
+      請輸入本系統獨立通行碼<br>
+      與其他私人系統密碼不同。
+    </p>
+
+    <input
+      id="pin"
+      type="password"
+      inputmode="numeric"
+      maxlength="6"
+      placeholder="••••••"
+      onkeydown="if(event.key==='Enter')login()"
+    >
+
+    <button class="btn" style="width:100%" onclick="login()">
+      VERIFY ACCESS
+    </button>
+
+    <div class="error" id="error"></div>
+    <div class="hint">ACCESS LEVEL · PRIVATE GUEST</div>
+  </div>
+</section>
+
+<!-- 主控制台 -->
+<section id="dashboard" class="screen">
+
+  <div class="dashhead">
+    <div>
+      <div class="eyebrow">PRIVATE AVIATION / CONTROL DESK</div>
+      <h2>飛行管理總覽</h2>
+      <div style="color:var(--muted);font-size:11px">
+        帳戶持有人　裴硯珩　／　授權訪客　沈霽微
+      </div>
+    </div>
+
+    <div class="status">● SYSTEM ONLINE / LEVEL 02</div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <small>FLEET / 01</small>
+      <h3>機隊管理</h3>
+      <p>私人飛行器與維護狀態<br>目前登錄：3 架</p>
+    </div>
+
+    <div class="card">
+      <small>ROUTES / 02</small>
+      <h3>常用航線</h3>
+      <p>臨港、臺北、東京、日內瓦<br>依行程需求調度</p>
+    </div>
+
+    <div class="card">
+      <small>GUEST / 03</small>
+      <h3>貴賓權限</h3>
+      <p>私人邀請與同行名單<br>授權訪客：2 位</p>
+    </div>
+
+  </div>
+
+  <div class="section">
+    <h3>機隊概況 / FLEET OVERVIEW</h3>
+
+    <table class="table">
+      <tr>
+        <td>PA-01　長程商務機</td>
+        <td>跨洲航線配置</td>
+        <td>可調度</td>
+      </tr>
+      <tr>
+        <td>PA-02　中程商務機</td>
+        <td>亞洲區域航線</td>
+        <td>待命</td>
+      </tr>
+      <tr>
+        <td>PA-03　直升機</td>
+        <td>短程接駁用途</td>
+        <td>維護完成</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>近期航線紀錄 / ROUTE LOG</h3>
+
+    <div class="route">
+      <i class="dot"></i>
+      <div>
+        <b>臨港　→　東京</b>
+        <span>PRIVATE FLIGHT · BUSINESS / COMPLETED</span>
+      </div>
+    </div>
+
+    <div class="route">
+      <i class="dot"></i>
+      <div>
+        <b>臨港　→　日內瓦</b>
+        <span>PRIVATE FLIGHT · CORPORATE / COMPLETED</span>
+      </div>
+    </div>
+
+    <div class="route">
+      <i class="dot"></i>
+      <div>
+        <b>臨港　→　臺北</b>
+        <span>ROTARY-WING TRANSFER / RESERVED</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>特別行程備註 / PERSONAL NOTE</h3>
+
+    <div class="note">
+      行程規劃備註：若沈小姐同行，優先確認抵達時間與地面接駁安排。
+      避免過早出發；她不喜歡在清晨被催促。
+      <br>
+      <span style="color:var(--gold)">— P.Y.H.</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>授權訪客 / GUEST ACCESS</h3>
+
+    <table class="table">
+      <tr>
+        <td>沈霽微</td>
+        <td>私人同行權限</td>
+        <td>ACTIVE</td>
+      </tr>
+      <tr>
+        <td>江敘白</td>
+        <td>行政協調權限</td>
+        <td>ACTIVE</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note" style="border-color:var(--blue)">
+    SYSTEM MESSAGE<br>
+    本系統所列機隊、航線及紀錄均為虛構世界觀設定，
+    非真實航空營運資料。
+  </div>
+
+  <div class="footer">
+    <span>PEI GROUP · PRIVATE AVIATION DIVISION</span>
+    <button class="btn" style="margin:0;padding:8px 12px" onclick="show('cover')">
+      LOG OUT
+    </button>
+  </div>
+
+</section>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(x => {
+    x.classList.remove('active');
+  });
+
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function login() {
+  const v = document.getElementById('pin').value;
+
+  if (v === '620728') {
+    document.getElementById('error').textContent = '';
+    show('dashboard');
+  } else {
+    document.getElementById('error').textContent =
+      '通行碼錯誤。請重新確認授權。';
+
+    document.getElementById('pin').value = '';
+  }
+}
+</script>
+
+</body>
+</html>

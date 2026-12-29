@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>裴硯珩｜私人保險庫管理系統</title>
+<style>
+:root{
+  --bg:#11100f;--panel:#1b1917;--panel2:#24211e;
+  --gold:#c5a875;--gold2:#ead8b3;--muted:#928a7e;
+  --line:#39332b;--white:#eee9df;--red:#9d655d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#3a3024 0,#171513 38%,#100f0e 78%);color:var(--white);font-family:"Noto Serif TC","Songti TC",serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate-card{width:min(430px,100%);border:1px solid #66543a;background:linear-gradient(145deg,#25211c,#121110);padding:38px 28px;text-align:center;box-shadow:0 25px 80px #0009}
+.seal{width:66px;height:66px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:0 auto 22px;color:var(--gold);font-size:26px}
+.eyebrow{font:10px Arial;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
+h1{font-size:25px;font-weight:400;letter-spacing:4px;margin:14px 0 8px}
+.sub{font-size:12px;color:var(--muted);letter-spacing:2px}
+.pin{margin:30px auto 14px;width:100%;max-width:270px;background:#0d0c0b;border:1px solid var(--line);padding:14px;color:var(--gold2);font-size:22px;text-align:center;letter-spacing:9px;outline:none}
+.gold-btn{border:1px solid var(--gold);background:var(--gold);color:#17130e;padding:12px 20px;letter-spacing:2px;font-size:12px;transition:.2s}
+.gold-btn:hover{background:var(--gold2)}
+.error{height:18px;color:#d58f83;font-size:12px}
+#app{display:none;max-width:1440px;margin:auto;padding:26px 30px 70px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 0 24px;gap:20px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{width:42px;height:42px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:20px}
+.brand h2{font-size:16px;letter-spacing:3px;font-weight:400;margin:0 0 5px}
+.brand small{font:9px Arial;letter-spacing:2px;color:var(--muted)}
+.header-right{text-align:right;font-size:11px;color:var(--muted);line-height:1.8}
+.header-right strong{color:var(--gold2);font-weight:400}
+.hero{padding:34px 0 28px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.hero h1{font-size:clamp(25px,4vw,39px);letter-spacing:5px;margin:10px 0}
+.hero p{color:var(--muted);font-size:12px;letter-spacing:1px;line-height:1.9;margin:0}
+.hero-stamp{border:1px solid #594a35;padding:13px 18px;color:var(--gold);font-size:10px;letter-spacing:2px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat{background:linear-gradient(130deg,#24201b,#191715);border:1px solid var(--line);padding:18px}
+.stat label{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-bottom:12px}
+.stat strong{font-size:25px;font-weight:400;color:var(--gold2)}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-top:7px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+.side,.main-panel{background:#191715;border:1px solid var(--line)}
+.side{padding:18px;height:max-content}
+.section-label{font:9px Arial;letter-spacing:3px;color:var(--gold);margin:4px 0 15px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button,.filter button{background:transparent;border:1px solid transparent;color:#bcb4a8;text-align:left;padding:11px 10px;font-size:12px;letter-spacing:1px}
+.nav button.active,.nav button:hover,.filter button.active,.filter button:hover{background:#2b261f;border-color:#574a35;color:var(--gold2)}
+.nav button span{float:right;color:var(--muted);font:10px Arial}
+.side-note{border-top:1px solid var(--line);margin-top:22px;padding-top:17px;color:var(--muted);font-size:10px;line-height:1.9}
+.side-note strong{color:var(--gold2);font-weight:400}
+.main-panel{padding:22px;min-width:0}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.toolbar h3{font-weight:400;font-size:17px;letter-spacing:2px;margin:0}
+.search{background:#100f0e;border:1px solid var(--line);padding:11px 13px;color:var(--white);width:min(270px,100%);outline:none;font-size:12px}
+.search:focus{border-color:var(--gold)}
+.filter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+.filter button{border-color:var(--line);padding:8px 12px;font-size:11px}
+.collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.item{background:linear-gradient(145deg,#29241e,#1c1916);border:1px solid #393229;min-width:0;cursor:pointer;transition:.22s;position:relative;overflow:hidden}
+.item:hover{transform:translateY(-3px);border-color:var(--gold)}
+.item-art{height:140px;display:grid;place-items:center;background:radial-gradient(circle,#514330,#211d18 65%,#181614);font-size:47px;color:#c9ad79}
+.item-body{padding:13px}
+.item-code{font:9px Arial;letter-spacing:2px;color:var(--gold)}
+.item h4{font-size:14px;font-weight:400;margin:8px 0 6px}
+.item p{font-size:10px;color:var(--muted);margin:0;line-height:1.7}
+.item-foot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:10px;color:var(--gold2)}
+.status{color:#a9b39a}
+.empty{grid-column:1/-1;padding:45px;text-align:center;color:var(--muted);font-size:12px}
+.view{display:none}
+.view.active{display:block}
+.zone-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.zone{padding:20px;background:#211e1a;border:1px solid var(--line);cursor:pointer}
+.zone:hover{border-color:var(--gold)}
+.zone-top{display:flex;justify-content:space-between;color:var(--gold);font-size:11px}
+.zone h4{font-weight:400;font-size:17px;margin:15px 0 6px}
+.zone p{font-size:11px;color:var(--muted);line-height:1.8;margin:0}
+.zone-bar{height:3px;background:#40382c;margin-top:16px}
+.zone-bar i{display:block;height:100%;background:var(--gold)}
+.records{display:flex;flex-direction:column;gap:0}
+.record{display:grid;grid-template-columns:100px 1fr auto;gap:15px;padding:16px 5px;border-bottom:1px solid var(--line);align-items:center}
+.record time{font:10px Arial;color:var(--gold)}
+.record strong{font-size:12px;font-weight:400}
+.record p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.record small{font-size:10px;color:var(--muted)}
+.secret-box{border:1px solid #665139;background:linear-gradient(130deg,#282219,#171411);padding:28px;text-align:center}
+.secret-box .big{font-size:42px;color:var(--gold)}
+.secret-box h3{font-size:20px;letter-spacing:4px;font-weight:400}
+.secret-box p{font-size:11px;color:var(--muted);line-height:2}
+.secret-input{background:#0d0c0b;border:1px solid #574a35;padding:12px;color:var(--gold2);text-align:center;letter-spacing:5px;width:210px;max-width:100%;outline:none;margin:12px}
+.hidden-content{display:none;margin-top:22px;text-align:left;border-top:1px solid var(--line);padding-top:20px}
+.hidden-content.show{display:block}
+.private-letter{background:#e4d7bc;color:#332a1e;padding:24px;line-height:2;font-size:13px;max-width:650px;margin:15px auto}
+.private-letter .sign{text-align:right;margin-top:25px}
+footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;display:flex;justify-content:space-between;color:#766e63;font:9px Arial;letter-spacing:1px;gap:12px;flex-wrap:wrap}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-card{width:min(620px,100%);max-height:90vh;overflow:auto;background:#201d19;border:1px solid #806b49;padding:25px;box-shadow:0 20px 80px #000}
+.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px}
+.modal-head h3{font-weight:400;letter-spacing:2px}
+.close{background:none;border:0;color:var(--gold);font-size:23px}
+.modal-symbol{text-align:center;font-size:55px;padding:20px;color:var(--gold)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail{background:#171512;padding:12px}
+.detail label{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-bottom:7px}
+.detail strong{font-size:12px;font-weight:400;color:var(--gold2)}
+.modal-description{font-size:12px;color:#bcb4a8;line-height:2;margin:18px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#c5a875;color:#17130e;padding:12px 20px;font-size:11px;letter-spacing:1px;transition:.3s;z-index:30;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){
+ #app{padding:16px 13px 45px}
+ .layout{grid-template-columns:1fr}
+ .side{padding:12px}
+ .nav{display:grid;grid-template-columns:repeat(3,1fr)}
+ .nav button{font-size:10px;padding:10px 6px}
+ .side-note{display:none}
+ .collection{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .hero{align-items:start;flex-direction:column}
+ .hero-stamp{align-self:flex-start}
+}
+@media(max-width:430px){
+ .collection{grid-template-columns:1fr 1fr;gap:8px}
+ .item-art{height:110px;font-size:38px}
+ .item-body{padding:10px}
+ .item h4{font-size:12px}
+ .main-panel{padding:13px}
+ .zone-grid{grid-template-columns:1fr}
+ .record{grid-template-columns:75px 1fr}
+ .record small{display:none}
+}
+</style>
+</head>
+<body>
+<div id="gate">
+ <div class="gate-card">
+  <div class="seal">裴</div>
+  <div class="eyebrow">PEI PRIVATE COLLECTION</div>
+  <h1>私人保險庫管理系統</h1>
+  <div class="sub">PRIVATE VAULT · RESTRICTED ACCESS</div>
+  <input class="pin" id="pin" type="password" maxlength="6" placeholder="••••••" inputmode="numeric">
+  <br><button class="gold-btn" onclick="enter()">驗證身份　／　進入系統</button>
+  <div class="error" id="error"></div>
+  <p class="sub" style="font-size:9px;margin-top:22px">僅供授權人員使用 · PEI GROUP</p>
+ </div>
+</div>
+
+<div id="app">
+<header>
+ <div class="brand">
+  <div class="brand-mark">裴</div>
+  <div><h2>裴氏私人收藏管理中心</h2><small>PEI PRIVATE VAULT MANAGEMENT</small></div>
+ </div>
+ <div class="header-right">SYSTEM STATUS　<strong>● ONLINE</strong><br>管理人　<strong>裴硯珩</strong></div>
+</header>
+
+<section class="hero">
+ <div>
+  <div class="eyebrow">PRIVATE COLLECTION ARCHIVE / 2026</div>
+  <h1>私人保險庫</h1>
+  <p>所有權、來源與保管紀錄均已建立檔案。<br>部分收藏僅對最高權限持有人開放。</p>
+ </div>
+ <div class="hero-stamp">CONFIDENTIAL<br>ARCHIVE NO. 001</div>
+</section>
+
+<section class="stats">
+ <div class="stat"><label>COLLECTION ITEMS / 收藏件數</label><strong id="total">12</strong><small>已建檔收藏</small></div>
+ <div class="stat"><label>REGISTERED CATEGORIES / 分類</label><strong>05</strong><small>珠寶・腕錶・藝術・文書・傳承</small></div>
+ <div class="stat"><label>STORAGE ZONES / 保管分區</label><strong>04</strong><small>分區管理中</small></div>
+ <div class="stat"><label>LAST INSPECTION / 最近盤點</label><strong style="font-size:20px">12.26</strong><small>2026 年 12 月 26 日</small></div>
+</section>
+
+<div class="layout">
+<aside class="side">
+ <div class="section-label">NAVIGATION / 導覽</div>
+ <div class="nav">
+  <button class="active" data-view="collection" onclick="switchView(this)">收藏總覽 <span>01</span></button>
+  <button data-view="zones" onclick="switchView(this)">保管分區 <span>02</span></button>
+  <button data-view="records" onclick="switchView(this)">管理紀錄 <span>03</span></button>
+  <button data-view="secret" onclick="switchView(this)">特殊權限 <span>04</span></button>
+ </div>
+ <div class="side-note">
+  <div class="section-label">CURRENT AUTHORITY</div>
+  <strong>LEVEL 01 / PRINCIPAL</strong><br>
+  目前登入：私人管理端<br>
+  權限持有人：裴硯珩<br><br>
+  <span style="color:#9d8c6d">「不對外公開的東西，才需要被妥善保管。」</span>
+ </div>
+</aside>
+
+<main class="main-panel">
+ <section class="view active" id="collection">
+  <div class="toolbar">
+   <h3>收藏品檔案</h3>
+   <input class="search" id="search" placeholder="搜尋名稱、編號或來源…" oninput="renderItems()">
+  </div>
+  <div class="filter" id="filters">
+   <button class="active" data-cat="全部" onclick="setFilter(this)">全部</button>
+   <button data-cat="腕錶" onclick="setFilter(this)">腕錶</button>
+   <button data-cat="珠寶" onclick="setFilter(this)">珠寶</button>
+   <button data-cat="藝術" onclick="setFilter(this)">藝術</button>
+   <button data-cat="文書" onclick="setFilter(this)">文書</button>
+   <button data-cat="傳承" onclick="setFilter(this)">家族傳承</button>
+  </div>
+  <div class="collection" id="items"></div>
+ </section>
+
+ <section class="view" id="zones">
+  <div class="toolbar"><h3>保管分區與庫位</h3><span class="eyebrow">STORAGE MAP</span></div>
+  <div class="zone-grid">
+   <div class="zone" onclick="zoneInfo('A區｜腕錶與精密藏品','恆溫展示櫃、獨立編號抽屜。每件藏品均附有保養與檢視紀錄。')">
+    <div class="zone-top"><span>ZONE A</span><span>● 正常</span></div><h4>腕錶珍藏區</h4><p>精密腕錶、限量時計與特殊紀念款。<br>庫位：A-01 至 A-08</p><div class="zone-bar"><i style="width:68%"></i></div>
+   </div>
+   <div class="zone" onclick="zoneInfo('B區｜珠寶與私人訂製','珠寶盒採獨立編號管理，附設品項照片、來源文件與保險資料。')">
+    <div class="zone-top"><span>ZONE B</span><span>● 正常</span></div><h4>珠寶典藏區</h4><p>私人訂製珠寶、寶石與重要紀念贈禮。<br>庫位：B-01 至 B-12</p><div class="zone-bar"><i style="width:52%"></i></div>
+   </div>
+   <div class="zone" onclick="zoneInfo('C區｜藝術品與收藏文件','保存作品狀態、創作者資料、展覽歷程與鑑定文件。')">
+    <div class="zone-top"><span>ZONE C</span><span>● 正常</span></div><h4>藝術收藏區</h4><p>繪畫、雕塑、攝影作品與藝術文獻。<br>庫位：C-01 至 C-15</p><div class="zone-bar"><i style="width:74%"></i></div>
+   </div>
+   <div class="zone" onclick="zoneInfo('D區｜家族傳承與私人文書','家族紀念物與重要文件採獨立檔案管理，僅授權閱覽。')">
+    <div class="zone-top"><span>ZONE D</span><span>● 授權管理</span></div><h4>傳承檔案區</h4><p>家族紀念物、私人文書與重要收藏紀錄。<br>庫位：D-01 至 D-06</p><div class="zone-bar"><i style="width:39%"></i></div>
+   </div>
+  </div>
+  <p style="font-size:10px;color:var(--muted);margin-top:18px">＊分區示意資料為虛構世界觀設定，實際庫位以本系統檔案為準。</p>
+ </section>
+
+ <section class="view" id="records">
+  <div class="toolbar"><h3>保管與管理紀錄</h3><span class="eyebrow">AUDIT LOG</span></div>
+  <div class="records">
+   <div class="record"><time>2026.12.26</time><div><strong>年度例行盤點完成</strong><p>所有已登記藏品完成狀態確認，未發現異常。</p></div><small>管理部</small></div>
+   <div class="record"><time>2026.12.18</time><div><strong>腕錶系列保養紀錄更新</strong><p>完成三件腕錶的外觀檢視與保養資料更新。</p></div><small>收藏管理</small></div>
+   <div class="record"><time>2026.11.30</time><div><strong>藝術品來源文件歸檔</strong><p>新增兩份展覽紀錄及作品來源證明。</p></div><small>藝術顧問</small></div>
+   <div class="record"><time>2026.11.12</time><div><strong>私人訂製珠寶入庫</strong><p>新增 B-07 檔案，保險資料已完成登記。</p></div><small>私人秘書</small></div>
+   <div class="record"><time>2026.10.03</time><div><strong>家族傳承文件重新整理</strong><p>部分文件調整至 D 區獨立檔案櫃。</p></div><small>家族辦公室</small></div>
+   <div class="record"><time>2026.09.21</time><div><strong>收藏資料庫版本更新</strong><p>新增來源追溯欄位及藏品狀態標記。</p></div><small>系統管理</small></div>
+  </div>
+ </section>
+
+ <section class="view" id="secret">
+  <div class="secret-box">
+   <div class="eyebrow">RESTRICTED COLLECTION / LEVEL 02</div>
+   <div class="big">✧</div>
+   <h3>私人收藏室</h3>
+   <p>此區域不列入一般收藏總覽。<br>僅限持有特別授權者查看。<br>請輸入第二組授權碼。</p>
+   <input class="secret-input" id="secretPin" type="password" maxlength="6" placeholder="● ● ● ● ● ●" inputmode="numeric">
+   <br><button class="gold-btn" onclick="unlockSecret()">申請開啟檔案</button>
+   <div class="error" id="secretError"></div>
+   <div class="hidden-content" id="hiddenContent">
+    <div class="eyebrow">PRIVATE RECORD / P-000</div>
+    <h3 style="font-weight:400;letter-spacing:3px">未公開的收藏</h3>
+    <p style="font-size:11px;color:var(--muted)">系統備註：此筆資料由裴硯珩本人建立，未授權轉交。</p>
+    <div class="private-letter">
+     <div style="font-size:10px;letter-spacing:3px;color:#8b7654">PERSONAL ARCHIVE · 2026</div>
+     <h3 style="font-weight:400;color:#332a1e;letter-spacing:2px">關於一件沒有標價的收藏</h3>
+     <p>這裡原本應該只記錄具有明確來源、價值與保管需求的物品。</p>
+     <p>但有一件東西，我一直沒有替它建立正式的估值。</p>
+     <p>那是一張照片。</p>
+     <p>照片裡的人站在午後的光線下，微微偏過頭，似乎正在聽誰說話。背景有些模糊，構圖也稱不上完美。</p>
+     <p>我沒有把它放進任何公開的收藏目錄。</p>
+     <p>因為它不需要被鑑定，也不需要被任何人評價。</p>
+     <p>如果一定要替它寫一個保存期限——</p>
+     <p>那就不設期限。</p>
+     <div class="sign">裴硯珩<br>—— 本人留存</div>
+    </div>
+    <div style="text-align:center;color:var(--gold);font-size:10px;letter-spacing:2px">FILE STATUS：PERSONAL / NOT FOR CIRCULATION</div>
+   </div>
+  </div>
+ </section>
+</main>
+</div>
+
+<footer id="footer" style="display:none">
+ <span>PEI PRIVATE VAULT MANAGEMENT SYSTEM</span>
+ <span>CONFIDENTIAL · INTERNAL ARCHIVE</span>
+ <span>VERSION 4.2.6</span>
+</footer>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="modal-card">
+  <div class="modal-head"><div><div class="eyebrow">COLLECTION DETAIL / ITEM FILE</div><h3 id="modalTitle">藏品檔案</h3></div><button class="close" onclick="closeModal()">×</button></div>
+  <div class="modal-symbol" id="modalIcon">⌚</div>
+  <div class="detail-grid" id="modalDetails"></div>
+  <p class="modal-description" id="modalDesc"></p>
+  <div style="border-top:1px solid var(--line);padding-top:14px;color:var(--gold);font-size:10px;letter-spacing:2px">ARCHIVE NOTE</div>
+  <p id="modalNote" style="font-size:11px;color:#bcb4a8;line-height:2"></p>
+  <button class="gold-btn" style="width:100%;margin-top:10px" onclick="closeModal()">關閉檔案</button>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const data=[
+{id:"W-001",name:"鉑金月相腕錶",cat:"腕錶",icon:"⌚",source:"日內瓦私人鐘錶工坊",date:"2021.06.18",zone:"A-01",value:"NT$ 8,600,000",status:"已完成檢視",desc:"鉑金錶殼搭配深藍色錶盤，月相顯示與手工雕刻細節完整保留。此款為限量系列，附原廠證書與完整保養文件。",note:"裴先生偏好在重要場合佩戴。錶帶曾依個人手腕尺寸重新調整。"},
+{id:"W-002",name:"黑曜石計時腕錶",cat:"腕錶",icon:"◉",source:"瑞士獨立製錶品牌",date:"2022.03.09",zone:"A-02",value:"NT$ 5,200,000",status:"狀態良好",desc:"黑色陶瓷錶殼，霧面處理，搭配低調的計時盤設計。",note:"常用於私人商務行程，近一年佩戴頻率較高。"},
+{id:"W-003",name:"古董琺瑯懷錶",cat:"腕錶",icon:"◷",source:"歐洲古董拍賣專場",date:"2019.11.02",zone:"A-04",value:"NT$ 3,100,000",status:"定期保養",desc:"手工琺瑯錶蓋，內部刻有十九世紀末的製作標記。收藏附有來源追溯報告。",note:"家族舊藏之一，保留原始收藏盒。"},
+{id:"J-001",name:"祖母綠鑽石胸針",cat:"珠寶",icon:"✧",source:"巴黎高級珠寶工坊",date:"2020.12.24",zone:"B-01",value:"NT$ 12,000,000",status:"已投保",desc:"祖母綠主石搭配白鑽鑲嵌，採用可拆式結構設計。附鑑定證書及完整保險文件。",note:"原為家族女性長輩收藏，後由裴先生接手保管。"},
+{id:"J-002",name:"私人訂製鑽石袖扣",cat:"珠寶",icon:"◇",source:"倫敦私人訂製珠寶商",date:"2023.05.16",zone:"B-03",value:"NT$ 2,400,000",status:"狀態良好",desc:"白金底座與深色鑽石組合，尺寸與結構依正式禮服需求訂製。",note:"重要晚宴及正式活動使用。"},
+{id:"J-003",name:"藍寶石項鍊",cat:"珠寶",icon:"✦",source:"日內瓦珠寶展私人委託",date:"2024.02.14",zone:"B-07",value:"NT$ 9,800,000",status:"已投保",desc:"深藍色藍寶石主石，搭配細緻鑽石鏈節。附獨立設計稿與寶石鑑定文件。",note:"委託製作時曾多次修改設計細節，最終版本由裴先生親自確認。"},
+{id:"A-001",name:"《雨後的港口》",cat:"藝術",icon:"▧",source:"私人畫廊典藏交易",date:"2018.08.22",zone:"C-02",value:"NT$ 18,000,000",status:"保存良好",desc:"當代油畫作品，畫面以灰藍與暖褐色描繪雨後港口。作品附展覽紀錄及來源文件。",note:"裴先生很少對外提及這件作品，但每次盤點都會親自確認狀態。"},
+{id:"A-002",name:"無題・青銅雕塑",cat:"藝術",icon:"♙",source:"藝術家工作室直接委託",date:"2021.10.06",zone:"C-05",value:"NT$ 6,500,000",status:"定期檢視",desc:"當代青銅雕塑，表面保留手工鑄造紋理，附創作者簽名與製作紀錄。",note:"曾於私人宅邸展示，後轉入典藏。"},
+{id:"A-003",name:"黑白攝影原作",cat:"藝術",icon:"▣",source:"攝影師私人收藏釋出",date:"2025.04.11",zone:"C-08",value:"NT$ 1,800,000",status:"保存良好",desc:"銀鹽黑白攝影原作，採博物館級保存框裝裱，附作者簽名及版次證明。",note:"作品背面有一行手寫題字，未收錄於公開圖錄。"},
+{id:"D-001",name:"裴氏家族紀念印章",cat:"傳承",icon:"印",source:"裴氏家族舊藏",date:"2017.01.08",zone:"D-01",value:"不予估值",status:"家族傳承",desc:"家族歷代使用的私人印章，附歷任持有人紀錄與保存說明。",note:"不列入商業估值，僅作為家族歷史檔案保存。"},
+{id:"D-002",name:"早期家族書信集",cat:"文書",icon:"✉",source:"裴家宅邸私人檔案",date:"2016.09.17",zone:"D-03",value:"不予估值",status:"文件保存中",desc:"家族早期往來書信與手稿，已完成數位化備份及紙本保存建檔。",note:"閱覽須經家族辦公室授權。"},
+{id:"D-003",name:"私人收藏手稿",cat:"文書",icon:"▤",source:"本人私人文件",date:"2024.07.01",zone:"D-05",value:"私人文件",status:"限制閱覽",desc:"與私人收藏歷程相關的手寫紀錄，包含部分未公開的收藏決策與個人備註。",note:"不對外提供複本。"}
+];
+let currentCat="全部";
+function enter(){
+ const v=document.getElementById("pin").value;
+ if(v==="061288"){
+  document.getElementById("gate").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("footer").style.display="flex";
+  renderItems();toast("身份驗證成功。歡迎進入私人收藏檔案。");
+ }else{
+  document.getElementById("error").textContent="授權碼不正確，請重新輸入。";
+ }
+}
+document.getElementById("pin").addEventListener("keydown",e=>{if(e.key==="Enter")enter()});
+function switchView(btn){
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+ document.getElementById(btn.dataset.view).classList.add("active");
+}
+function setFilter(btn){
+ currentCat=btn.dataset.cat;
+ document.querySelectorAll("#filters button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");renderItems();
+}
+function renderItems(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const list=data.filter(x=>(currentCat==="全部"||x.cat===currentCat)&&[x.name,x.id,x.source,x.cat].join(" ").toLowerCase().includes(q));
+ document.getElementById("total").textContent=data.length;
+ document.getElementById("items").innerHTML=list.length?list.map(x=>`
+ <article class="item" onclick="openItem('${x.id}')">
+  <div class="item-art">${x.icon}</div>
+  <div class="item-body">
+   <div class="item-code">${x.id} / ${x.cat}</div>
+   <h4>${x.name}</h4><p>${x.source}</p>
+   <div class="item-foot"><span>${x.zone}</span><span class="status">● ${x.status}</span></div>
+  </div>
+ </article>`).join(""):'<div class="empty">沒有找到符合條件的收藏檔案。</div>';
+}
+function openItem(id){
+ const x=data.find(a=>a.id===id);if(!x)return;
+ document.getElementById("modalTitle").textContent=x.name;
+ document.getElementById("modalIcon").textContent=x.icon;
+ document.getElementById("modalDetails").innerHTML=[
+ ["檔案編號",x.id],["收藏分類",x.cat],["來源",x.source],
+ ["入庫日期",x.date],["保管位置",x.zone],["估值／紀錄",x.value]
+ ].map(a=>`<div class="detail"><label>${a[0]}</label><strong>${a[1]}</strong></div>`).join("");
+ document.getElementById("modalDesc").textContent=x.desc;
+ document.getElementById("modalNote").textContent=x.note;
+ document.getElementById("modal").classList.add("show");
+}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+function zoneInfo(title,desc){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalIcon").textContent="⌂";
+ document.getElementById("modalDetails").innerHTML='<div class="detail"><label>分區狀態</label><strong>正常管理中</strong></div><div class="detail"><label>權限</label><strong>管理端可檢視</strong></div>';
+ document.getElementById("modalDesc").textContent=desc;
+ document.getElementById("modalNote").textContent="本分區資訊由私人收藏管理中心維護。";
+ document.getElementById("modal").classList.add("show");
+}
+function unlockSecret(){
+ const v=document.getElementById("secretPin").value;
+ if(v==="168188"){
+  document.getElementById("hiddenContent").classList.add("show");
+  document.getElementById("secretError").textContent="";
+  toast("特殊權限已開啟。發現一筆私人紀錄。");
+ }else{
+  document.getElementById("secretError").textContent="權限碼不符。提示：兩個人的身高，依序排列。";
+ }
+}
+document.getElementById("secretPin").addEventListener("keydown",e=>{if(e.key==="Enter")unlockSecret()});
+function toast(msg){
+ const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+</script>
+</body>
+</html>

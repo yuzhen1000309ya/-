@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>裴硯珩｜私人行程簿</title>
+<style>
+:root{--bg:#11120f;--panel:#1b1c18;--panel2:#24241e;--gold:#c2a878;--light:#e8d8b6;--muted:#918e83;--line:#3b392f;--red:#a96d64}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#eee9df;font-family:Georgia,"Noto Serif TC",serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+.wrap{max-width:1100px;margin:auto;padding:28px 20px 60px}
+.eyebrow{font:10px Arial;letter-spacing:3px;color:var(--gold)}
+h1{font-size:clamp(30px,6vw,51px);font-weight:400;letter-spacing:4px;margin:14px 0}
+h2{font-weight:400;letter-spacing:2px;font-size:22px}
+h3{font-weight:400}
+p{color:#aaa79d;line-height:1.8}
+small{color:var(--muted)}
+.line{height:1px;background:var(--line);margin:22px 0}
+.gold{color:var(--light)}
+.btn{background:var(--gold);color:#171611;border:0;padding:13px 20px;letter-spacing:2px}
+.ghost{background:transparent;color:var(--light);border:1px solid #6b5c42;padding:11px 15px}
+.danger{color:#d89b91;border-color:#81534c}
+input,select,textarea{width:100%;background:#141511;border:1px solid #514a3a;color:#eee;padding:12px;margin:7px 0}
+textarea{min-height:85px;resize:vertical}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);padding:18px;margin:12px 0}
+.metric{font-size:28px;color:var(--light);margin:10px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{font:10px Arial;letter-spacing:1px;border:1px solid #66583f;color:var(--gold);padding:5px 8px}
+.tag.private{color:#d59b8e;border-color:#80534d}
+.layout{display:grid;grid-template-columns:195px minmax(0,1fr);gap:22px;margin-top:25px}
+.sidebar{border-right:1px solid var(--line);padding-right:12px}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;color:#aaa;padding:13px 9px;margin:3px 0}
+.nav.active,.nav:hover{background:#25251f;color:var(--light);border-left:2px solid var(--gold)}
+.section{display:none}
+.section.active{display:block}
+.content{min-width:0}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{min-height:92px;background:#1b1c18;border:1px solid #34332b;padding:8px;cursor:pointer}
+.day:hover,.day.selected{border-color:var(--gold);background:#29271f}
+.day.today{background:#29271f}
+.daynum{font:12px Arial;color:#c5b38e}
+.dot{width:5px;height:5px;background:var(--gold);border-radius:50%;display:inline-block;margin:3px}
+.dayevent{font-size:10px;color:#d8c9aa;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:5px}
+.event{padding:15px 0;border-bottom:1px solid var(--line)}
+.time{font:12px Arial;color:var(--gold);letter-spacing:1px}
+.eventtitle{margin:7px 0;font-size:17px}
+.searchrow{display:grid;grid-template-columns:1fr 150px;gap:8px}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;overflow:auto;padding:20px}
+.modalbox{max-width:600px;margin:5vh auto;background:#1c1d19;border:1px solid #786748;padding:24px}
+.close{float:right;background:none;border:0;color:var(--gold);font-size:22px}
+.footer{font:9px Arial;letter-spacing:2px;color:#67665f;margin-top:40px}
+@media(max-width:650px){
+.layout{grid-template-columns:1fr}
+.sidebar{display:grid;grid-template-columns:repeat(2,1fr);border:0;border-bottom:1px solid var(--line);padding-bottom:12px}
+.nav{font-size:12px}
+.day{min-height:70px;padding:4px}
+.dayevent{font-size:8px}
+.searchrow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<section id="cover" class="page active">
+<div class="wrap hero">
+<div class="eyebrow">PEI GROUP · EXECUTIVE OFFICE</div>
+<h1>私人行程簿</h1>
+<div class="eyebrow">PRIVATE EXECUTIVE SCHEDULE</div>
+<div class="line"></div>
+<p>裴硯珩｜執行副董事長<br>私人秘書室專用行程管理平台</p>
+<div class="grid">
+<div><small>ACCOUNT HOLDER</small><h3 class="gold">裴硯珩</h3></div>
+<div><small>CALENDAR ACCESS</small><h3 class="gold">PRIVATE</h3></div>
+<div><small>TIME ZONE</small><h3 class="gold">GMT+8</h3></div>
+</div>
+<button class="btn" onclick="show('login')">開啟行程簿　↗</button>
+<p class="muted">本系統所有人物及行程均為《霧色心動》虛構設定。</p>
+</div>
+</section>
+
+<section id="login" class="page">
+<div class="wrap hero">
+<div class="eyebrow">PRIVATE ACCESS VERIFICATION</div>
+<h1>私人權限驗證</h1>
+<p>請輸入獨立通行碼。</p>
+<input id="pin" type="password" inputmode="numeric" placeholder="ACCESS CODE">
+<button class="btn" onclick="login()">VERIFY</button>
+<p id="error" class="gold"></p>
+</div>
+</section>
+
+<section id="main" class="page">
+<div class="wrap">
+<div class="top">
+<div>
+<div class="eyebrow">P.Y.H. / PRIVATE SCHEDULER</div>
+<h1>行程管理中心</h1>
+<p>EXECUTIVE CALENDAR & PERSONAL ARRANGEMENTS</p>
+</div>
+<div><span class="tag">PRIVATE ACCESS</span><p class="muted">帳戶持有人：裴硯珩</p></div>
+</div>
+
+<div class="grid">
+<div class="card"><small>本月行程</small><div class="metric" id="countAll">0</div><small>REGISTERED EVENTS</small></div>
+<div class="card"><small>私人安排</small><div class="metric" id="countPrivate">0</div><small>PERSONAL EVENTS</small></div>
+<div class="card"><small>重要會議</small><div class="metric" id="countMeeting">0</div><small>EXECUTIVE MEETINGS</small></div>
+<div class="card"><small>保留時段</small><div class="metric" id="countFree">0</div><small>RESERVED TIME</small></div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+<button class="nav active" onclick="tab('calendar',this)">01　月曆總覽</button>
+<button class="nav" onclick="tab('daily',this)">02　每日行程</button>
+<button class="nav" onclick="tab('all',this)">03　全部安排</button>
+<button class="nav" onclick="tab('private',this)">04　私人行程</button>
+<button class="nav" onclick="tab('people',this)">05　同行人物</button>
+<button class="nav" onclick="tab('notes',this)">06　秘書備註</button>
+<button class="nav" onclick="tab('settings',this)">07　行程偏好</button>
+<button class="nav" onclick="tab('hidden',this)">08　隱藏行程</button>
+<button class="nav" onclick="logout()">登出系統</button>
+</aside>
+
+<main class="content">
+
+<div id="calendar" class="section active">
+<div class="eyebrow">01 / MONTHLY CALENDAR</div>
+<div class="top">
+<h2 id="monthTitle">2026年12月</h2>
+<div>
+<button class="ghost" onclick="changeMonth(-1)">←</button>
+<button class="ghost" onclick="changeMonth(1)">→</button>
+</div>
+</div>
+<div class="calendar" id="calendarGrid"></div>
+<div class="line"></div>
+<div class="top">
+<h2 id="selectedDateTitle">每日行程</h2>
+<button class="btn" onclick="openAdd()">＋ 新增行程</button>
+</div>
+<div id="calendarEvents"></div>
+</div>
+
+<div id="daily" class="section">
+<div class="eyebrow">02 / DAILY SCHEDULE</div>
+<h2>每日行程詳情</h2>
+<p>選擇日期，查看當日完整安排。</p>
+<input type="date" id="dailyDate" onchange="renderDaily()">
+<div id="dailyList"></div>
+</div>
+
+<div id="all" class="section">
+<div class="eyebrow">03 / ALL APPOINTMENTS</div>
+<h2>全部行程紀錄</h2>
+<div class="searchrow">
+<input id="search" placeholder="搜尋行程、地點或人物..." oninput="renderAll()">
+<select id="filter" onchange="renderAll()">
+<option value="all">全部分類</option>
+<option value="meeting">商務會議</option>
+<option value="business">公務安排</option>
+<option value="private">私人行程</option>
+<option value="reserved">保留時段</option>
+</select>
+</div>
+<div id="allList"></div>
+</div>
+
+<div id="private" class="section">
+<div class="eyebrow">04 / PERSONAL CALENDAR</div>
+<h2>私人行程</h2>
+<p>不屬於一般商務安排的個人時段。</p>
+<div id="privateList"></div>
+<div class="card">
+<span class="tag private">PERSONAL REMINDER</span>
+<h3>私人提醒</h3>
+<p>工作結束後，不再安排不必要的應酬。</p>
+<p>若沈小姐有空，優先保留晚間時段。</p>
+</div>
+</div>
+
+<div id="people" class="section">
+<div class="eyebrow">05 / ATTENDEE DIRECTORY</div>
+<h2>同行人物</h2>
+<div id="peopleList"></div>
+</div>
+
+<div id="notes" class="section">
+<div class="eyebrow">06 / SECRETARY MEMO</div>
+<h2>私人秘書備註</h2>
+<div class="card">
+<span class="tag">DAILY INSTRUCTION</span>
+<h3>日常工作原則</h3>
+<p>所有重要會議提前確認資料。跨國會議需預留交通及時差調整時間。</p>
+</div>
+<div class="card">
+<span class="tag">PERSONAL PREFERENCE</span>
+<h3>私人偏好紀錄</h3>
+<p>不喜歡將私人安排排得過於緊密。會議結束後需預留獨處及休息時間。</p>
+<p>不偏好清晨過早的私人活動。若有同行者，應以雙方時間為準。</p>
+</div>
+<div class="card">
+<span class="tag private">SPECIAL NOTE</span>
+<h3>關於沈小姐</h3>
+<p>她有自己的工作與安排，不要擅自替她調整時間。</p>
+<p>若兩人已約好，請勿因一般商務邀請取消。</p>
+</div>
+<div class="card">
+<h3>新增秘書備註</h3>
+<textarea id="newNote" placeholder="輸入備註內容..."></textarea>
+<button class="btn" onclick="saveNote()">儲存備註</button>
+<div id="notesSaved"></div>
+</div>
+</div>
+
+<div id="settings" class="section">
+<div class="eyebrow">07 / SCHEDULING PREFERENCES</div>
+<h2>行程偏好設定</h2>
+<div class="card">
+<h3>一般工作偏好</h3>
+<p>主要工作時段：09:00–19:00</p>
+<p>會議間隔：至少 30 分鐘</p>
+<p>每日會議數量：以不影響決策品質為原則</p>
+<p>跨國會議：預留時差調整時間</p>
+</div>
+<div class="card">
+<h3>私人行程偏好</h3>
+<p>晚間時段優先保留彈性。</p>
+<p>週末不安排非必要工作。</p>
+<p>私人約定不與一般應酬互相替代。</p>
+</div>
+<div class="card">
+<h3>提醒設定</h3>
+<label><input type="checkbox" id="reminder" checked> 顯示重要行程提醒</label>
+<label><input type="checkbox" id="conflict" checked> 檢查同時段行程衝突</label>
+<p class="notice">以上設定僅影響本頁面的模擬顯示。</p>
+</div>
+</div>
+
+<div id="hidden" class="section">
+<div class="eyebrow">08 / RESTRICTED PERSONAL FILE</div>
+<h2>隱藏行程</h2>
+<p>此區域由帳戶持有人單獨建立。</p>
+<div class="card">
+<span class="tag private">P.Y.H. ONLY</span>
+<h3>未公開時段</h3>
+<p>每月最後一個星期五，19:00 以後。</p>
+<button class="ghost" onclick="revealHidden()">查看完整備註</button>
+<div id="hiddenText" style="display:none">
+<div class="line"></div>
+<h3 class="gold">保留時間：沈霽微</h3>
+<p>這個時段不需要填寫正式行程名稱。</p>
+<p>不必提前決定去哪裡，也不需要安排任何正式活動。</p>
+<p>只要她有空，就留給她。</p>
+<p>如果她臨時想去看展覽，便改變原本安排。</p>
+<p class="gold">— 裴硯珩</p>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+<div class="footer">PEI GROUP · PRIVATE EXECUTIVE OFFICE</div>
+</div>
+</section>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modalbox">
+<button class="close" onclick="closeModal()">×</button>
+<div id="modalContent"></div>
+</div>
+</div>
+
+<script>
+const initialEvents=[
+{id:1,date:"2026-12-29",time:"09:00",end:"10:30",title:"董事會季度營運會議",type:"meeting",place:"裴氏集團總部・頂樓會議室",people:"周明遠、秦若衡",note:"確認季度營運與財務報告。",status:"CONFIRMED"},
+{id:2,date:"2026-12-29",time:"11:00",end:"12:00",title:"法務文件審閱",type:"business",place:"執行副董事長辦公室",people:"江敘白",note:"審閱最新合約修訂版本。",status:"CONFIRMED"},
+{id:3,date:"2026-12-29",time:"14:00",end:"15:30",title:"海外投資進度簡報",type:"meeting",place:"國際投資部",people:"許承安、周明遠",note:"確認下一階段投資評估。",status:"CONFIRMED"},
+{id:4,date:"2026-12-29",time:"16:00",end:"17:00",title:"集團內部工作彙整",type:"business",place:"私人辦公室",people:"秘書室",note:"整理明日會議資料。",status:"CONFIRMED"},
+{id:5,date:"2026-12-29",time:"19:30",end:"21:00",title:"晚間私人時段",type:"reserved",place:"未定",people:"—",note:"保留彈性，不安排商務活動。",status:"RESERVED"},
+{id:6,date:"2026-12-30",time:"10:00",end:"11:30",title:"年度合約審查",type:"meeting",place:"法務會議室",people:"江敘白、法務團隊",note:"確認年度合約清單。",status:"CONFIRMED"},
+{id:7,date:"2026-12-30",time:"14:30",end:"16:00",title:"品牌資產會議",type:"meeting",place:"裴氏集團總部",people:"林予珊",note:"文化資產合作案。",status:"CONFIRMED"},
+{id:8,date:"2026-12-30",time:"19:00",end:"21:00",title:"私人約定",type:"private",place:"待確認",people:"沈霽微",note:"已預留時間，地點尚未確定。",status:"PRIVATE"},
+{id:9,date:"2026-12-31",time:"09:30",end:"11:00",title:"年度營運報告確認",type:"business",place:"執行辦公室",people:"秦若衡",note:"核對正式版本。",status:"CONFIRMED"},
+{id:10,date:"2026-12-31",time:"15:00",end:"16:00",title:"年末工作結束檢討",type:"meeting",place:"頂樓會議室",people:"核心管理層",note:"確認年度結案。",status:"CONFIRMED"},
+{id:11,date:"2027-01-02",time:"14:00",end:"15:00",title:"私人閱讀時間",type:"reserved",place:"雲麓公館",people:"—",note:"不安排其他工作。",status:"RESERVED"},
+{id:12,date:"2027-01-03",time:"16:00",end:"18:00",title:"基金會展覽資料確認",type:"private",place:"私人辦公室",people:"沈霽微",note:"先看完她整理的展覽資料。",status:"PRIVATE"}
+];
+let events=initialEvents.map(x=>({...x}));
+let nextId=100;
+let selectedDate="2026-12-29";
+let viewYear=2026,viewMonth=11;
+const typeNames={meeting:"商務會議",business:"公務安排",private:"私人行程",reserved:"保留時段"};
+const attendees=[
+["裴硯珩","執行副董事長","主要行程持有人"],
+["江敘白","首席法務顧問","法務與風險管理"],
+["周明遠","財務長","財務管理"],
+["許承安","國際投資總監","海外投資"],
+["林予珊","品牌與資產總監","文化資產"],
+["秦若衡","董事會秘書","會議及文件"]
+];
+function show(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function login(){
+if(document.getElementById('pin').value==="291288"){
+show('main');init();
+}else document.getElementById('error').textContent="通行碼錯誤，請重新輸入。";
+}
+function tab(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+btn.classList.add('active');
+if(id==='calendar')renderCalendar();
+if(id==='daily')renderDaily();
+if(id==='all')renderAll();
+if(id==='private')renderPrivate();
+}
+function init(){
+document.getElementById('dailyDate').value=selectedDate;
+renderStats();renderCalendar();renderDaily();renderAll();renderPrivate();renderPeople();
+}
+function dateEvents(date){
+return events.filter(e=>e.date===date).sort((a,b)=>a.time.localeCompare(b.time));
+}
+function renderStats(){
+document.getElementById('countAll').textContent=events.length;
+document.getElementById('countPrivate').textContent=events.filter(e=>e.type==='private').length;
+document.getElementById('countMeeting').textContent=events.filter(e=>e.type==='meeting').length;
+document.getElementById('countFree').textContent=events.filter(e=>e.type==='reserved').length;
+}
+function renderCalendar(){
+let first=new Date(viewYear,viewMonth,1);
+let offset=first.getDay();
+let days=new Date(viewYear,viewMonth+1,0).getDate();
+document.getElementById('monthTitle').textContent=viewYear+'年'+(viewMonth+1)+'月';
+let html=['日','一','二','三','四','五','六'].map(x=>`<div class="daynum">${x}</div>`).join('');
+for(let i=0;i<offset;i++)html+='<div></div>';
+for(let d=1;d<=days;d++){
+let date=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+let ev=dateEvents(date);
+html+=`<div class="day ${date===selectedDate?'selected':''}" onclick="selectDate('${date}')"><div class="daynum">${d}</div>${ev.slice(0,2).map(e=>`<div class="dayevent">• ${e.time} ${e.title}</div>`).join('')}${ev.length>2?`<small>+${ev.length-2}</small>`:''}</div>`;
+}
+document.getElementById('calendarGrid').innerHTML=html;
+document.getElementById('selectedDateTitle').textContent=selectedDate+' · 行程';
+document.getElementById('calendarEvents').innerHTML=eventCards(dateEvents(selectedDate));
+}
+function selectDate(date){
+selectedDate=date;
+document.getElementById('dailyDate').value=date;
+renderCalendar();renderDaily();
+}
+function changeMonth(delta){
+viewMonth+=delta;
+if(viewMonth<0){viewMonth=11;viewYear--}
+if(viewMonth>11){viewMonth=0;viewYear++}
+renderCalendar();
+}
+function eventCards(list){
+if(!list.length)return '<p>當日沒有已登錄行程。</p>';
+return list.map(e=>`<div class="event"><div class="time">${e.time} — ${e.end}</div><div class="eventtitle">${e.title}</div><span class="tag">${typeNames[e.type]}</span> <small>${e.place}</small><br><button class="ghost" style="margin-top:10px" onclick="detail(${e.id})">查看詳情</button></div>`).join('');
+}
+function renderDaily(){
+let d=document.getElementById('dailyDate').value||selectedDate;
+document.getElementById('dailyList').innerHTML=eventCards(dateEvents(d));
+}
+function renderAll(){
+let q=(document.getElementById('search')?.value||'').toLowerCase();
+let f=document.getElementById('filter')?.value||'all';
+let list=events.filter(e=>(f==='all'||e.type===f)&&[e.title,e.place,e.people,e.note].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+document.getElementById('allList').innerHTML=eventCards(list);
+}
+function renderPrivate(){
+let list=events.filter(e=>e.type==='private'||e.type==='reserved').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+document.getElementById('privateList').innerHTML=eventCards(list);
+}
+function renderPeople(){
+document.getElementById('peopleList').innerHTML=attendees.map(a=>`<div class="card"><div class="top"><h3>${a[0]}</h3><span class="tag">AUTHORIZED</span></div><p>${a[1]}<br><small>${a[2]}</small></p></div>`).join('');
+}
+function detail(id){
+let e=events.find(x=>x.id===id);
+if(!e)return;
+openModal(`<div class="eyebrow">APPOINTMENT DETAIL / ${e.id}</div><h2>${e.title}</h2><p>${e.date}　${e.time}–${e.end}</p><div class="line"></div><p><span class="gold">行程分類</span>　${typeNames[e.type]}</p><p><span class="gold">地點</span>　${e.place}</p><p><span class="gold">出席人物</span>　${e.people}</p><p><span class="gold">行程備註</span></p><p>${e.note||'無其他備註。'}</p><span class="tag">${e.status}</span><div class="line"></div><button class="ghost" onclick="editEvent(${e.id})">編輯行程</button> <button class="ghost danger" onclick="deleteEvent(${e.id})">刪除行程</button>`);
+}
+function openAdd(){
+openForm();
+}
+function openForm(e){
+let x=e||{date:selectedDate,time:'10:00',end:'11:00',title:'',type:'business',place:'',people:'',note:''};
+openModal(`<div class="eyebrow">SCHEDULE EDITOR</div><h2>${e?'編輯行程':'新增行程'}</h2><input id="fTitle" placeholder="行程名稱" value="${esc(x.title)}"><div class="grid"><div><small>日期</small><input id="fDate" type="date" value="${x.date}"></div><div><small>分類</small><select id="fType">${Object.entries(typeNames).map(([k,v])=>`<option value="${k}" ${x.type===k?'selected':''}>${v}</option>`).join('')}</select></div><div><small>開始時間</small><input id="fTime" type="time" value="${x.time}"></div><div><small>結束時間</small><input id="fEnd" type="time" value="${x.end}"></div></div><input id="fPlace" placeholder="地點" value="${esc(x.place)}"><input id="fPeople" placeholder="出席人物" value="${esc(x.people)}"><textarea id="fNote" placeholder="行程備註">${esc(x.note)}</textarea><button class="btn" onclick="saveEvent(${e?e.id:'null'})">儲存行程</button><p id="formError" class="notice"></p>`);
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function editEvent(id){let e=events.find(x=>x.id===id);closeModal();openForm(e)}
+function saveEvent(id){
+let title=document.getElementById('fTitle').value.trim();
+let date=document.getElementById('fDate').value;
+let time=document.getElementById('fTime').value;
+let end=document.getElementById('fEnd').value;
+if(!title||!date||!time||!end){document.getElementById('formError').textContent='請填寫行程名稱、日期及時間。';return}
+if(end<=time){document.getElementById('formError').textContent='結束時間必須晚於開始時間。';return}
+let conflict=events.find(e=>e.id!==id&&e.date===date&&time<e.end&&end>e.time);
+if(conflict){document.getElementById('formError').textContent='注意：與「'+conflict.title+'」的時間重疊，請確認是否仍要儲存。';return}
+let item={id:id===null?nextId++:id,date,time,end,title,type:document.getElementById('fType').value,place:document.getElementById('fPlace').value,people:document.getElementById('fPeople').value,note:document.getElementById('fNote').value,status:'UPDATED'};
+if(id===null)events.push(item);else events=events.map(e=>e.id===id?item:e);
+selectedDate=date;
+let d=new Date(date+'T12:00:00');viewYear=d.getFullYear();viewMonth=d.getMonth();
+closeModal();refresh();
+}
+function deleteEvent(id){
+if(!confirm('確定刪除這筆行程？'))return;
+events=events.filter(e=>e.id!==id);
+closeModal();refresh();
+}
+function refresh(){renderStats();renderCalendar();renderDaily();renderAll();renderPrivate()}
+function saveNote(){
+let n=document.getElementById('newNote').value.trim();
+if(!n)return;
+let p=document.createElement('p');p.textContent='• '+n;
+document.getElementById('notesSaved').appendChild(p);
+document.getElementById('newNote').value='';
+}
+function revealHidden(){document.getElementById('hiddenText').style.display='block'}
+function openModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modal').style.display='block'}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function logout(){document.getElementById('pin').value='';show('cover')}
+</script>
+</body>
+</html>
